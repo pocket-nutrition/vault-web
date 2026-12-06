@@ -6,6 +6,7 @@ import { createCrypto, CryptoError, sameKdf } from './crypto.js';
 import { createTargetModel } from './dayTargets.js';
 import { h } from './dom.js';
 import { LANGUAGES, pickLanguage, stringsFor } from './i18n.js';
+import { DEMO_PASSPHRASE, DemoError, isDemoUsername, openDemoVault } from './demo.js';
 import { dayKey, groupByDay, groupBySlot, readVault, toCsv } from './journal.js';
 import { fetchReferenceTable, OFFICIAL_API } from './referenceIntakes.js';
 import { targetStringsFor } from './targetStrings.js';
@@ -27,8 +28,9 @@ const vault = createVaultClient({ baseUrl: VAULT_URL });
 /**
  * `targets` is null when the vault holds no daily-targets settings: the page then looks exactly as before
  * and fetches nothing from the API. The reference table, once fetched, lives in `targets.reference` only.
- * @type {{ apiKey: string, journal: { meals: any[], dictations: any[], targets: object }, tab: string, view: object | null,
- *          targets: object | null } | null}
+ * A demo session has no `apiKey` and keeps both languages of the fictional vault in `journals`.
+ * @type {{ apiKey: string | null, journal: { meals: any[], dictations: any[], targets: object }, tab: string, view: object | null,
+ *          targets: object | null, journals?: { en: object, fr: object } } | null}
  */
 let session = null;
 let idleTimer = null;
@@ -36,7 +38,7 @@ let idleTimer = null;
 let redraw = () => {};
 
 function render(...nodes) {
-  app.replaceChildren(...nodes);
+  app.replaceChildren(...nodes.filter((node) => node != null));
 }
 
 // MARK: - Language
@@ -90,6 +92,7 @@ for (const button of document.querySelectorAll('#lang-switch button[data-lang]')
   button.addEventListener('click', () => {
     if (button.dataset.lang === lang) return;
     setLanguage(button.dataset.lang);
+    if (session?.journals) useDemoJournal();
     redraw();
   });
 }
@@ -118,7 +121,13 @@ function loginView(message = null, isError = true, typed = '') {
       // Let the message paint: key derivation is slow and runs on this thread.
       await new Promise((resolve) => setTimeout(resolve, 50));
       try {
-        await open(username.value.trim().toLowerCase(), passphrase.value);
+        // Caught before any call: `demo` is reserved on the vault, so it never goes there.
+        if (isDemoUsername(username.value)) {
+          if (passphrase.value !== DEMO_PASSPHRASE) throw new VaultApiError('credentials');
+          await openDemo();
+        } else {
+          await open(username.value.trim().toLowerCase(), passphrase.value);
+        }
       } catch (error) {
         passphrase.value = '';
         if (!session) loginView(describe(error));
@@ -128,7 +137,8 @@ function loginView(message = null, isError = true, typed = '') {
     h('label', {}, t.username, username),
     h('label', {}, t.passphrase, passphrase),
     button,
-    status);
+    status,
+    h('p', { class: 'soft demo-hint' }, t.demoHint.map((part, i) => (i % 2 ? h('strong', {}, part) : part))));
 
   // A message was written in the old language: a redraw drops it, and keeps the username typed so far.
   redraw = () => loginView(null, true, username.value);
@@ -156,6 +166,7 @@ function describe(error) {
       default: return t.errServer;
     }
   }
+  if (error instanceof DemoError) return t.errDemo;
   if (error instanceof CryptoError) return error.message === 'unacceptable kdf' ? t.errUnsafe : t.errUnreadable;
   return t.errServer;
 }
@@ -266,6 +277,29 @@ async function unlock({ crypto, kdf, credentials }, reply) {
   loadReference();
 }
 
+// MARK: - Demo
+
+/** The fictional vault (see demo.js): same decrypt path, no vault call, both languages kept in memory. */
+async function openDemo() {
+  await sodium.ready;
+  const journals = await openDemoVault({ crypto: createCrypto(sodium), sodium, today: today() });
+  const journal = journals[lang] ?? journals.en;
+  session = { apiKey: null, journals, journal, tab: 'journal', view: null, targets: targetState(journal) };
+  armIdleTimer();
+  journalView();
+  loadReference();
+}
+
+/** The language changed during the demo: show its food names, keeping the reference table already fetched. */
+function useDemoJournal() {
+  const journal = session.journals[lang] ?? session.journals.en;
+  const previous = session.targets;
+  session.journal = journal;
+  if (!previous) return;
+  const table = previous.reference.status === 'ready' ? previous.reference.rows : null;
+  session.targets = { ...previous, model: createTargetModel({ settings: previous.settings, table, meals: journal.meals }) };
+}
+
 // MARK: - Daily targets
 
 const today = () => dayKey(Date.now() / 1000);
@@ -338,7 +372,7 @@ function journalView() {
       h('button', { class: 'quiet', onclick: () => logout() }, t.logout)));
 
   if (targets && session.view?.kind === 'day') {
-    render(header, targetsView.dayDetail(targets.model, session.view.day, targets.settings.watchList.keys));
+    render(demoBanner(), header, targetsView.dayDetail(targets.model, session.view.day, targets.settings.watchList.keys));
     return;
   }
   let content;
@@ -346,13 +380,19 @@ function journalView() {
   else if (tab === 'dictations') content = dictationsSection(journal.dictations);
   else content = mealsSection(journal.meals);
   render(
+    demoBanner(),
     header,
-    h('p', { class: 'soft' }, t.readOnly, ' ', t.webDevice),
+    h('p', { class: 'soft' }, t.readOnly, session.journals ? null : ` ${t.webDevice}`),
     h('nav', { class: 'tabs' },
       tabButton('journal', `${t.journal} (${journal.meals.length})`),
       tabButton('dictations', `${t.dictations} (${journal.dictations.length})`),
       targets ? tabButton('targets', tt.tab) : null),
     content);
+}
+
+/** On every view of the demo, so fictional numbers are never taken for someone's journal. */
+function demoBanner() {
+  return session?.journals ? h('p', { class: 'notice demo-banner', role: 'note' }, t.demoBanner) : null;
 }
 
 /** A meal as the apps list it: its foods on one line, then the energy and the three macros. */

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { csvCell, groupByDay, groupBySlot, parseDictation, parseMeal, readVault, slotForMinutes, toCsv } from '../src/journal.js';
@@ -23,7 +24,7 @@ test('a meal in the app format is read', () => {
 
 test('a meal that is malformed, from a newer format, or meant for another record is not shown', () => {
   assert.equal(parseMeal(bytes('not json'), 'a1'), null);
-  assert.equal(parseMeal(bytes(mealJson({ v: 3 })), 'a1'), null);
+  assert.equal(parseMeal(bytes(mealJson({ v: 4 })), 'a1'), null);
   assert.notEqual(parseMeal(bytes(mealJson({ v: 2, slot: 'lunch' })), 'a1'), null);
   assert.equal(parseMeal(bytes(mealJson({ id: 'other' })), 'a1'), null);
   assert.equal(parseMeal(bytes(mealJson({ items: 'x' })), 'a1'), null);
@@ -117,4 +118,30 @@ test('the CSV has a header and one row per ingredient', () => {
   assert.equal(lines.length, 2);
   assert.ok(lines[0].startsWith('date,time,meal_id,ingredient'));
   assert.ok(lines[1].includes(',a1,Apple,apple,120,raw,raw,62,0.3,14,0.2'));
+});
+
+// The meal record fixture the iOS and Android apps share (Tests/PocketNutritionCoreTests/Fixtures and
+// app/src/test/resources/meal-record), copied byte for byte: the viewer must keep reading what they read and
+// write (`record`, and `rewritten`, the v2 an app writes back).
+test('the apps\' meal records are read with or without per-food macros, v3 too, a newer one is not', () => {
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/meal-record-macros.json', import.meta.url), 'utf8'));
+  assert.deepEqual(
+    fixture.cases.map((c) => c.id),
+    ['v2-without-macros', 'v2-with-macros', 'v3-legacy-read', 'v4-is-left-alone'],
+  );
+  for (const c of fixture.cases) {
+    if (c.error) {
+      assert.equal(parseMeal(bytes(c.record), c.recordId), null, c.id);
+      continue;
+    }
+    assert.equal(c.rewritten.v, 2, c.id);
+    for (const record of [c.record, c.rewritten]) {
+      const meal = parseMeal(bytes(record), c.recordId);
+      assert.notEqual(meal, null, c.id);
+      assert.equal(meal.slot, 'lunch', c.id);
+      assert.deepEqual(meal.items.map((item) => item.label), ['poulet', 'riz', '120 kcal', 'xyzxyz'], c.id);
+      assert.equal(Math.round(meal.totals.kcal), Math.round(record.totals.energy_kcal), c.id);
+      assert.equal(meal.nutrients.ironMg, 1.2, c.id);
+    }
+  }
 });

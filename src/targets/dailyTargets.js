@@ -52,7 +52,8 @@ import { roundHalfUp } from './rounding.js';
  * @property {string} nutrientKey
  * @property {TargetUnit} unit
  * @property {number | null} min
- * @property {number | null} max
+ * @property {number | null} max Upper end of a range (RI) or of a point target (energy), or a limit not to exceed (a safe
+ *   and sufficient intake, SSI, such as sodium's) when it is the only value. Not EFSA's safety ceiling.
  * @property {number | null} upperLimit
  * @property {string[]} sources
  */
@@ -66,15 +67,16 @@ const ENERGY_DENSITY = { carbohydratesG: 4, proteinG: 4, fatG: 9, saturatedFatG:
 
 const TRIMESTER_LABEL = { 1: '1st trimester', 2: '2nd trimester', 3: '3rd trimester' };
 
-const FIELDS = ['energy', 'goal', 'range', 'upperLimit'];
+const FIELDS = ['energy', 'goal', 'range', 'limit', 'upperLimit'];
 
-/** The value kinds that make a target. ar (except energy in kcal), ssi and anything else are not targets. */
+/** The value kinds that make a target. ar (except energy in kcal) and anything else are not targets. */
 function fieldOf(valueKind) {
   switch (valueKind) {
     case 'ar_kcal': return 'energy';
     case 'pri':
     case 'ai': return 'goal';
     case 'ri': return 'range';
+    case 'ssi': return 'limit';
     case 'ul': return 'upperLimit';
     default: return null;
   }
@@ -157,7 +159,7 @@ function matchesPeriod(row, profile) {
 }
 
 const emptyRaw = () => ({
-  energy: null, goal: null, rangeMin: null, rangeMax: null, upperLimit: null, sources: new Set(), kinds: {},
+  energy: null, goal: null, rangeMin: null, rangeMax: null, limit: null, upperLimit: null, sources: new Set(), kinds: {},
 });
 
 /** The first row of each target field for one nutrient key, in table order, after narrowing. */
@@ -170,7 +172,7 @@ function pickByField(rows, profile) {
     byKind.set(row.valueKind, list);
   }
   // pri before ai: a PRI, when EFSA sets one, is the target; an AI is the fallback.
-  for (const kind of ['ar_kcal', 'pri', 'ai', 'ri', 'ul']) {
+  for (const kind of ['ar_kcal', 'pri', 'ai', 'ri', 'ssi', 'ul']) {
     const field = fieldOf(kind);
     if (field === null || picked.has(field)) continue;
     const candidates = narrowVariants(byKind.get(kind) ?? [], profile).filter((r) => r.valueMin !== null);
@@ -247,11 +249,12 @@ function targetsForSex(table, profile, sex) {
       if (field === 'energy') raw.energy = amount.min;
       if (field === 'goal') raw.goal = amount.min;
       if (field === 'range') { raw.rangeMin = amount.min; raw.rangeMax = amount.max; }
+      if (field === 'limit') raw.limit = amount.min;
       if (field === 'upperLimit') raw.upperLimit = amount.min;
     }
 
     if (key === ENERGY_KEY) energyKcal = raw.energy;
-    if (raw.energy !== null || raw.goal !== null || raw.rangeMin !== null || raw.upperLimit !== null) result.set(key, raw);
+    if (raw.energy !== null || raw.goal !== null || raw.rangeMin !== null || raw.limit !== null || raw.upperLimit !== null) result.set(key, raw);
   }
   return result;
 }
@@ -270,6 +273,10 @@ function toDetailedTarget(key, raw) {
   if (raw.energy !== null) { min = raw.energy; max = raw.energy; field = 'energy'; }
   else if (raw.rangeMin !== null) { min = raw.rangeMin; max = raw.rangeMax; field = 'range'; }
   else if (raw.goal !== null) { min = raw.goal; field = 'goal'; }
+  // A safe and sufficient intake is a limit: it fills max when no energy or range target has set it.
+  const fromLimit = raw.limit !== null && max === null;
+  if (fromLimit) max = raw.limit;
+  const kinds = [...(field === null ? [] : raw.kinds[field] ?? []), ...(fromLimit ? raw.kinds.limit ?? [] : [])];
   return {
     nutrientKey: key,
     unit,
@@ -277,7 +284,7 @@ function toDetailedTarget(key, raw) {
     max: roundFor(unit, max),
     upperLimit: roundFor(unit, raw.upperLimit),
     sources: [...raw.sources].sort(),
-    valueKinds: field === null ? [] : [...new Set(raw.kinds[field] ?? [])].sort(),
+    valueKinds: [...new Set(kinds)].sort(),
   };
 }
 
@@ -296,6 +303,7 @@ function averageRaw(f, m) {
     goal: mean(a.goal, b.goal),
     rangeMin: mean(a.rangeMin, b.rangeMin),
     rangeMax: mean(a.rangeMax, b.rangeMax),
+    limit: mean(a.limit, b.limit),
     upperLimit: mean(a.upperLimit, b.upperLimit),
     sources: new Set([...a.sources, ...b.sources]),
     kinds,
@@ -312,7 +320,7 @@ function listKinds(raws) {
 
 /**
  * The targets of `dailyTargets()`, each with `valueKinds`: the EFSA value kinds its min/max came from
- * (`ar_kcal`, `pri`, `ai`, `ri`), empty for a target that only has an upper limit.
+ * (`ar_kcal`, `pri`, `ai`, `ri`, `ssi`), empty for a target that only has an upper limit.
  */
 export function targetDetails(table, profile) {
   if (profile.ageYears < 1) return { status: 'unsupported', reason: 'infant' };

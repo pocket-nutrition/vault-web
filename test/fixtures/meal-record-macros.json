@@ -1,0 +1,713 @@
+{
+  "description": "The vault meal record with per-food `macros` (meal-logging step 4, website#191). The record stays version 2: `macros` is an optional item field, additive like `portion`, which older readers ignore. v3 records, written briefly before that decision, are still read; v4 and later are refused. The same file sits in pocket-nutrition-ios (Tests/PocketNutritionCoreTests/Fixtures), pocket-nutrition-android (app/src/test/resources/meal-record) and vault-web (test/fixtures), byte for byte: both apps decode `record` and write it back, and the result must equal `rewritten` as JSON (keys in any order, 150 and 150.0 equal). itemMacros lists each item's expected per-food macros, null where the record has none. The per-food values are the API's answer to POST /nutrition on 2026-12-03 for these two foods; the totals are their sum plus the quick add.",
+  "cases": [
+    {
+      "id": "v2-without-macros",
+      "why": "A record without per-food macros, as every app version before them wrote: it opens, its items have no per-food macros (rows without kcal), and writing it back keeps v2 without inventing any.",
+      "recordId": "5f0c1d3e-1111-4a4a-9b9b-000000000001",
+      "record": {
+        "v": 2,
+        "id": "5f0c1d3e-1111-4a4a-9b9b-000000000001",
+        "saved_at": 1764673200.5,
+        "updated_at": 1764673260.25,
+        "items": [
+          {
+            "id": "5f0c1d3e-2222-4a4a-9b9b-000000000002",
+            "ingredient_id": "chicken_breast",
+            "label": "poulet",
+            "quantity_g": 180,
+            "cooking_method": "grilled",
+            "measured_state": "cooked",
+            "portion": {
+              "unit": "g",
+              "display_unit": "g",
+              "base_portion_g": 120,
+              "portion_factor": 2,
+              "unit_count": 2,
+              "selected_unit": "item",
+              "serving_units": [
+                {
+                  "unit": "item",
+                  "labels": [
+                    {
+                      "lang": "fr",
+                      "text": "filet"
+                    },
+                    {
+                      "lang": "en",
+                      "text": "fillet"
+                    }
+                  ],
+                  "volume_ml": 0,
+                  "grams": 120
+                }
+              ],
+              "serving_mode": "item",
+              "yield_factors": {
+                "grilled": 0.75,
+                "boiled": 0.9
+              },
+              "can_eat_raw": false
+            }
+          },
+          {
+            "id": "5f0c1d3e-3333-4a4a-9b9b-000000000003",
+            "ingredient_id": "rice",
+            "label": "riz",
+            "quantity_g": 150,
+            "cooking_method": "boiled",
+            "measured_state": "cooked"
+          },
+          {
+            "id": "5f0c1d3e-4444-4a4a-9b9b-000000000004",
+            "label": "120 kcal",
+            "quantity_g": 0,
+            "cooking_method": "",
+            "measured_state": "",
+            "energy_kcal": 120
+          },
+          {
+            "id": "5f0c1d3e-5555-4a4a-9b9b-000000000005",
+            "ingredient_id": "xyzxyz",
+            "label": "xyzxyz",
+            "quantity_g": 50,
+            "cooking_method": "raw",
+            "measured_state": "raw",
+            "available": false
+          }
+        ],
+        "totals": {
+          "energy_kcal": 691.4792162606896,
+          "protein_g": 57.1526050020139,
+          "carbohydrates_g": 54.04219960734177,
+          "fat_g": 9.177327150942643
+        },
+        "slot": "lunch",
+        "nutrients": {
+          "energyKcal": 691.4792162606896,
+          "proteinG": 57.1526050020139,
+          "ironMg": 1.2
+        }
+      },
+      "itemMacros": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "rewritten": {
+        "v": 2,
+        "id": "5f0c1d3e-1111-4a4a-9b9b-000000000001",
+        "saved_at": 1764673200.5,
+        "updated_at": 1764673260.25,
+        "items": [
+          {
+            "id": "5f0c1d3e-2222-4a4a-9b9b-000000000002",
+            "ingredient_id": "chicken_breast",
+            "label": "poulet",
+            "quantity_g": 180,
+            "cooking_method": "grilled",
+            "measured_state": "cooked",
+            "portion": {
+              "unit": "g",
+              "display_unit": "g",
+              "base_portion_g": 120,
+              "portion_factor": 2,
+              "unit_count": 2,
+              "selected_unit": "item",
+              "serving_units": [
+                {
+                  "unit": "item",
+                  "labels": [
+                    {
+                      "lang": "fr",
+                      "text": "filet"
+                    },
+                    {
+                      "lang": "en",
+                      "text": "fillet"
+                    }
+                  ],
+                  "volume_ml": 0,
+                  "grams": 120
+                }
+              ],
+              "serving_mode": "item",
+              "yield_factors": {
+                "grilled": 0.75,
+                "boiled": 0.9
+              },
+              "can_eat_raw": false
+            }
+          },
+          {
+            "id": "5f0c1d3e-3333-4a4a-9b9b-000000000003",
+            "ingredient_id": "rice",
+            "label": "riz",
+            "quantity_g": 150,
+            "cooking_method": "boiled",
+            "measured_state": "cooked"
+          },
+          {
+            "id": "5f0c1d3e-4444-4a4a-9b9b-000000000004",
+            "label": "120 kcal",
+            "quantity_g": 0,
+            "cooking_method": "",
+            "measured_state": "",
+            "energy_kcal": 120
+          },
+          {
+            "id": "5f0c1d3e-5555-4a4a-9b9b-000000000005",
+            "ingredient_id": "xyzxyz",
+            "label": "xyzxyz",
+            "quantity_g": 50,
+            "cooking_method": "raw",
+            "measured_state": "raw",
+            "available": false
+          }
+        ],
+        "totals": {
+          "energy_kcal": 691.4792162606896,
+          "protein_g": 57.1526050020139,
+          "carbohydrates_g": 54.04219960734177,
+          "fat_g": 9.177327150942643
+        },
+        "slot": "lunch",
+        "nutrients": {
+          "energyKcal": 691.4792162606896,
+          "proteinG": 57.1526050020139,
+          "ironMg": 1.2
+        }
+      }
+    },
+    {
+      "id": "v2-with-macros",
+      "why": "What the apps write now: v2 with the optional per-food `macros` on the two computed foods, none on the quick add (energy_kcal only) or the unavailable food. Additive like `portion`, so an app that predates the field still opens it and ignores `macros`. It round-trips unchanged.",
+      "recordId": "5f0c1d3e-1111-4a4a-9b9b-00000000000a",
+      "record": {
+        "v": 2,
+        "id": "5f0c1d3e-1111-4a4a-9b9b-00000000000a",
+        "saved_at": 1764673200.5,
+        "updated_at": 1764673260.25,
+        "items": [
+          {
+            "id": "5f0c1d3e-2222-4a4a-9b9b-000000000002",
+            "ingredient_id": "chicken_breast",
+            "label": "poulet",
+            "quantity_g": 180,
+            "cooking_method": "grilled",
+            "measured_state": "cooked",
+            "portion": {
+              "unit": "g",
+              "display_unit": "g",
+              "base_portion_g": 120,
+              "portion_factor": 2,
+              "unit_count": 2,
+              "selected_unit": "item",
+              "serving_units": [
+                {
+                  "unit": "item",
+                  "labels": [
+                    {
+                      "lang": "fr",
+                      "text": "filet"
+                    },
+                    {
+                      "lang": "en",
+                      "text": "fillet"
+                    }
+                  ],
+                  "volume_ml": 0,
+                  "grams": 120
+                }
+              ],
+              "serving_mode": "item",
+              "yield_factors": {
+                "grilled": 0.75,
+                "boiled": 0.9
+              },
+              "can_eat_raw": false
+            },
+            "macros": {
+              "energy_kcal": 335.97788264553805,
+              "protein_g": 52.483431852842706,
+              "carbohydrates_g": 0.0,
+              "fat_g": 8.454047252671359
+            }
+          },
+          {
+            "id": "5f0c1d3e-3333-4a4a-9b9b-000000000003",
+            "ingredient_id": "rice",
+            "label": "riz",
+            "quantity_g": 150,
+            "cooking_method": "boiled",
+            "measured_state": "cooked",
+            "macros": {
+              "energy_kcal": 235.50133361515145,
+              "protein_g": 4.6691731491711925,
+              "carbohydrates_g": 54.04219960734177,
+              "fat_g": 0.7232798982712842
+            }
+          },
+          {
+            "id": "5f0c1d3e-4444-4a4a-9b9b-000000000004",
+            "label": "120 kcal",
+            "quantity_g": 0,
+            "cooking_method": "",
+            "measured_state": "",
+            "energy_kcal": 120
+          },
+          {
+            "id": "5f0c1d3e-5555-4a4a-9b9b-000000000005",
+            "ingredient_id": "xyzxyz",
+            "label": "xyzxyz",
+            "quantity_g": 50,
+            "cooking_method": "raw",
+            "measured_state": "raw",
+            "available": false
+          }
+        ],
+        "totals": {
+          "energy_kcal": 691.4792162606896,
+          "protein_g": 57.1526050020139,
+          "carbohydrates_g": 54.04219960734177,
+          "fat_g": 9.177327150942643
+        },
+        "slot": "lunch",
+        "nutrients": {
+          "energyKcal": 691.4792162606896,
+          "proteinG": 57.1526050020139,
+          "ironMg": 1.2
+        }
+      },
+      "itemMacros": [
+        {
+          "energy_kcal": 335.97788264553805,
+          "protein_g": 52.483431852842706,
+          "carbohydrates_g": 0.0,
+          "fat_g": 8.454047252671359
+        },
+        {
+          "energy_kcal": 235.50133361515145,
+          "protein_g": 4.6691731491711925,
+          "carbohydrates_g": 54.04219960734177,
+          "fat_g": 0.7232798982712842
+        },
+        null,
+        null
+      ],
+      "rewritten": {
+        "v": 2,
+        "id": "5f0c1d3e-1111-4a4a-9b9b-00000000000a",
+        "saved_at": 1764673200.5,
+        "updated_at": 1764673260.25,
+        "items": [
+          {
+            "id": "5f0c1d3e-2222-4a4a-9b9b-000000000002",
+            "ingredient_id": "chicken_breast",
+            "label": "poulet",
+            "quantity_g": 180,
+            "cooking_method": "grilled",
+            "measured_state": "cooked",
+            "portion": {
+              "unit": "g",
+              "display_unit": "g",
+              "base_portion_g": 120,
+              "portion_factor": 2,
+              "unit_count": 2,
+              "selected_unit": "item",
+              "serving_units": [
+                {
+                  "unit": "item",
+                  "labels": [
+                    {
+                      "lang": "fr",
+                      "text": "filet"
+                    },
+                    {
+                      "lang": "en",
+                      "text": "fillet"
+                    }
+                  ],
+                  "volume_ml": 0,
+                  "grams": 120
+                }
+              ],
+              "serving_mode": "item",
+              "yield_factors": {
+                "grilled": 0.75,
+                "boiled": 0.9
+              },
+              "can_eat_raw": false
+            },
+            "macros": {
+              "energy_kcal": 335.97788264553805,
+              "protein_g": 52.483431852842706,
+              "carbohydrates_g": 0.0,
+              "fat_g": 8.454047252671359
+            }
+          },
+          {
+            "id": "5f0c1d3e-3333-4a4a-9b9b-000000000003",
+            "ingredient_id": "rice",
+            "label": "riz",
+            "quantity_g": 150,
+            "cooking_method": "boiled",
+            "measured_state": "cooked",
+            "macros": {
+              "energy_kcal": 235.50133361515145,
+              "protein_g": 4.6691731491711925,
+              "carbohydrates_g": 54.04219960734177,
+              "fat_g": 0.7232798982712842
+            }
+          },
+          {
+            "id": "5f0c1d3e-4444-4a4a-9b9b-000000000004",
+            "label": "120 kcal",
+            "quantity_g": 0,
+            "cooking_method": "",
+            "measured_state": "",
+            "energy_kcal": 120
+          },
+          {
+            "id": "5f0c1d3e-5555-4a4a-9b9b-000000000005",
+            "ingredient_id": "xyzxyz",
+            "label": "xyzxyz",
+            "quantity_g": 50,
+            "cooking_method": "raw",
+            "measured_state": "raw",
+            "available": false
+          }
+        ],
+        "totals": {
+          "energy_kcal": 691.4792162606896,
+          "protein_g": 57.1526050020139,
+          "carbohydrates_g": 54.04219960734177,
+          "fat_g": 9.177327150942643
+        },
+        "slot": "lunch",
+        "nutrients": {
+          "energyKcal": 691.4792162606896,
+          "proteinG": 57.1526050020139,
+          "ironMg": 1.2
+        }
+      }
+    },
+    {
+      "id": "v3-legacy-read",
+      "why": "A v3 record, which the apps wrote briefly on 2026-12-03 (website#191) before going back to v2: it still opens, with its per-food macros, and writing it back produces v2 with the macros kept.",
+      "recordId": "5f0c1d3e-1111-4a4a-9b9b-00000000000a",
+      "record": {
+        "v": 3,
+        "id": "5f0c1d3e-1111-4a4a-9b9b-00000000000a",
+        "saved_at": 1764673200.5,
+        "updated_at": 1764673260.25,
+        "items": [
+          {
+            "id": "5f0c1d3e-2222-4a4a-9b9b-000000000002",
+            "ingredient_id": "chicken_breast",
+            "label": "poulet",
+            "quantity_g": 180,
+            "cooking_method": "grilled",
+            "measured_state": "cooked",
+            "portion": {
+              "unit": "g",
+              "display_unit": "g",
+              "base_portion_g": 120,
+              "portion_factor": 2,
+              "unit_count": 2,
+              "selected_unit": "item",
+              "serving_units": [
+                {
+                  "unit": "item",
+                  "labels": [
+                    {
+                      "lang": "fr",
+                      "text": "filet"
+                    },
+                    {
+                      "lang": "en",
+                      "text": "fillet"
+                    }
+                  ],
+                  "volume_ml": 0,
+                  "grams": 120
+                }
+              ],
+              "serving_mode": "item",
+              "yield_factors": {
+                "grilled": 0.75,
+                "boiled": 0.9
+              },
+              "can_eat_raw": false
+            },
+            "macros": {
+              "energy_kcal": 335.97788264553805,
+              "protein_g": 52.483431852842706,
+              "carbohydrates_g": 0.0,
+              "fat_g": 8.454047252671359
+            }
+          },
+          {
+            "id": "5f0c1d3e-3333-4a4a-9b9b-000000000003",
+            "ingredient_id": "rice",
+            "label": "riz",
+            "quantity_g": 150,
+            "cooking_method": "boiled",
+            "measured_state": "cooked",
+            "macros": {
+              "energy_kcal": 235.50133361515145,
+              "protein_g": 4.6691731491711925,
+              "carbohydrates_g": 54.04219960734177,
+              "fat_g": 0.7232798982712842
+            }
+          },
+          {
+            "id": "5f0c1d3e-4444-4a4a-9b9b-000000000004",
+            "label": "120 kcal",
+            "quantity_g": 0,
+            "cooking_method": "",
+            "measured_state": "",
+            "energy_kcal": 120
+          },
+          {
+            "id": "5f0c1d3e-5555-4a4a-9b9b-000000000005",
+            "ingredient_id": "xyzxyz",
+            "label": "xyzxyz",
+            "quantity_g": 50,
+            "cooking_method": "raw",
+            "measured_state": "raw",
+            "available": false
+          }
+        ],
+        "totals": {
+          "energy_kcal": 691.4792162606896,
+          "protein_g": 57.1526050020139,
+          "carbohydrates_g": 54.04219960734177,
+          "fat_g": 9.177327150942643
+        },
+        "slot": "lunch",
+        "nutrients": {
+          "energyKcal": 691.4792162606896,
+          "proteinG": 57.1526050020139,
+          "ironMg": 1.2
+        }
+      },
+      "itemMacros": [
+        {
+          "energy_kcal": 335.97788264553805,
+          "protein_g": 52.483431852842706,
+          "carbohydrates_g": 0.0,
+          "fat_g": 8.454047252671359
+        },
+        {
+          "energy_kcal": 235.50133361515145,
+          "protein_g": 4.6691731491711925,
+          "carbohydrates_g": 54.04219960734177,
+          "fat_g": 0.7232798982712842
+        },
+        null,
+        null
+      ],
+      "rewritten": {
+        "v": 2,
+        "id": "5f0c1d3e-1111-4a4a-9b9b-00000000000a",
+        "saved_at": 1764673200.5,
+        "updated_at": 1764673260.25,
+        "items": [
+          {
+            "id": "5f0c1d3e-2222-4a4a-9b9b-000000000002",
+            "ingredient_id": "chicken_breast",
+            "label": "poulet",
+            "quantity_g": 180,
+            "cooking_method": "grilled",
+            "measured_state": "cooked",
+            "portion": {
+              "unit": "g",
+              "display_unit": "g",
+              "base_portion_g": 120,
+              "portion_factor": 2,
+              "unit_count": 2,
+              "selected_unit": "item",
+              "serving_units": [
+                {
+                  "unit": "item",
+                  "labels": [
+                    {
+                      "lang": "fr",
+                      "text": "filet"
+                    },
+                    {
+                      "lang": "en",
+                      "text": "fillet"
+                    }
+                  ],
+                  "volume_ml": 0,
+                  "grams": 120
+                }
+              ],
+              "serving_mode": "item",
+              "yield_factors": {
+                "grilled": 0.75,
+                "boiled": 0.9
+              },
+              "can_eat_raw": false
+            },
+            "macros": {
+              "energy_kcal": 335.97788264553805,
+              "protein_g": 52.483431852842706,
+              "carbohydrates_g": 0.0,
+              "fat_g": 8.454047252671359
+            }
+          },
+          {
+            "id": "5f0c1d3e-3333-4a4a-9b9b-000000000003",
+            "ingredient_id": "rice",
+            "label": "riz",
+            "quantity_g": 150,
+            "cooking_method": "boiled",
+            "measured_state": "cooked",
+            "macros": {
+              "energy_kcal": 235.50133361515145,
+              "protein_g": 4.6691731491711925,
+              "carbohydrates_g": 54.04219960734177,
+              "fat_g": 0.7232798982712842
+            }
+          },
+          {
+            "id": "5f0c1d3e-4444-4a4a-9b9b-000000000004",
+            "label": "120 kcal",
+            "quantity_g": 0,
+            "cooking_method": "",
+            "measured_state": "",
+            "energy_kcal": 120
+          },
+          {
+            "id": "5f0c1d3e-5555-4a4a-9b9b-000000000005",
+            "ingredient_id": "xyzxyz",
+            "label": "xyzxyz",
+            "quantity_g": 50,
+            "cooking_method": "raw",
+            "measured_state": "raw",
+            "available": false
+          }
+        ],
+        "totals": {
+          "energy_kcal": 691.4792162606896,
+          "protein_g": 57.1526050020139,
+          "carbohydrates_g": 54.04219960734177,
+          "fat_g": 9.177327150942643
+        },
+        "slot": "lunch",
+        "nutrients": {
+          "energyKcal": 691.4792162606896,
+          "proteinG": 57.1526050020139,
+          "ironMg": 1.2
+        }
+      }
+    },
+    {
+      "id": "v4-is-left-alone",
+      "why": "A record from a newer app version is refused as unsupported, never rewritten: the sync leaves what it cannot read alone.",
+      "recordId": "5f0c1d3e-1111-4a4a-9b9b-00000000000a",
+      "record": {
+        "v": 4,
+        "id": "5f0c1d3e-1111-4a4a-9b9b-00000000000a",
+        "saved_at": 1764673200.5,
+        "updated_at": 1764673260.25,
+        "items": [
+          {
+            "id": "5f0c1d3e-2222-4a4a-9b9b-000000000002",
+            "ingredient_id": "chicken_breast",
+            "label": "poulet",
+            "quantity_g": 180,
+            "cooking_method": "grilled",
+            "measured_state": "cooked",
+            "portion": {
+              "unit": "g",
+              "display_unit": "g",
+              "base_portion_g": 120,
+              "portion_factor": 2,
+              "unit_count": 2,
+              "selected_unit": "item",
+              "serving_units": [
+                {
+                  "unit": "item",
+                  "labels": [
+                    {
+                      "lang": "fr",
+                      "text": "filet"
+                    },
+                    {
+                      "lang": "en",
+                      "text": "fillet"
+                    }
+                  ],
+                  "volume_ml": 0,
+                  "grams": 120
+                }
+              ],
+              "serving_mode": "item",
+              "yield_factors": {
+                "grilled": 0.75,
+                "boiled": 0.9
+              },
+              "can_eat_raw": false
+            },
+            "macros": {
+              "energy_kcal": 335.97788264553805,
+              "protein_g": 52.483431852842706,
+              "carbohydrates_g": 0.0,
+              "fat_g": 8.454047252671359
+            }
+          },
+          {
+            "id": "5f0c1d3e-3333-4a4a-9b9b-000000000003",
+            "ingredient_id": "rice",
+            "label": "riz",
+            "quantity_g": 150,
+            "cooking_method": "boiled",
+            "measured_state": "cooked",
+            "macros": {
+              "energy_kcal": 235.50133361515145,
+              "protein_g": 4.6691731491711925,
+              "carbohydrates_g": 54.04219960734177,
+              "fat_g": 0.7232798982712842
+            }
+          },
+          {
+            "id": "5f0c1d3e-4444-4a4a-9b9b-000000000004",
+            "label": "120 kcal",
+            "quantity_g": 0,
+            "cooking_method": "",
+            "measured_state": "",
+            "energy_kcal": 120
+          },
+          {
+            "id": "5f0c1d3e-5555-4a4a-9b9b-000000000005",
+            "ingredient_id": "xyzxyz",
+            "label": "xyzxyz",
+            "quantity_g": 50,
+            "cooking_method": "raw",
+            "measured_state": "raw",
+            "available": false
+          }
+        ],
+        "totals": {
+          "energy_kcal": 691.4792162606896,
+          "protein_g": 57.1526050020139,
+          "carbohydrates_g": 54.04219960734177,
+          "fat_g": 9.177327150942643
+        },
+        "slot": "lunch",
+        "nutrients": {
+          "energyKcal": 691.4792162606896,
+          "proteinG": 57.1526050020139,
+          "ironMg": 1.2
+        }
+      },
+      "error": "unsupportedVersion",
+      "errorVersion": 4
+    }
+  ]
+}

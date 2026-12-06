@@ -6,7 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
   <title>My Pocket Nutrition</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,7 +30,7 @@
   <header class="site-nav">
     <div class="site-nav-inner">
       <!-- Not a link: reloading would end the session. -->
-      <span class="pn-wordmark">pocket<span class="pn-wordmark-mark">·</span>nutrition<span class="pn-wordmark-suffix" id="site-name">My journal</span></span>
+      <span class="pn-wordmark"><img class="pn-wordmark-tile" src="favicon.svg" alt="" width="34" height="34">pocket<span class="pn-wordmark-mark">·</span>nutrition<span class="pn-wordmark-suffix" id="site-name">My journal</span></span>
       <!-- The language lives in this page's memory only (no URL, no storage), hence buttons; app.js wires them. -->
       <div class="lang-switch" role="group" aria-label="Language" id="lang-switch">
         <button type="button" lang="en" data-lang="en">EN</button>
@@ -44,7 +46,7 @@
     <div class="site-footer-inner">
       <div class="site-footer-grid">
         <div>
-          <a class="pn-wordmark" href="https://pocketnutrition.org/" aria-label="Pocket Nutrition">pocket<span class="pn-wordmark-mark">·</span>nutrition</a>
+          <a class="pn-wordmark" href="https://pocketnutrition.org/" aria-label="Pocket Nutrition"><img class="pn-wordmark-symbol" src="symbol-micro-on-dark.svg" alt="" width="33" height="30">pocket<span class="pn-wordmark-mark">·</span>nutrition</a>
           <p class="site-footer-tagline">Open, verifiable nutrition intelligence. Built by a community, owned by everyone.</p>
           <p class="site-footer-sources">Reference data: <a href="https://ciqual.anses.fr">Ciqual (ANSES)</a>, <a href="https://world.openfoodfacts.org">Open Food Facts</a> and <a href="https://fdc.nal.usda.gov">USDA FoodData Central</a>.</p>
         </div>

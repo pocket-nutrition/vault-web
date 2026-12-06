@@ -22,16 +22,10 @@ Your data is end-to-end encrypted. This page derives your keys and decrypts **in
 passphrase never leaves the tab, and the server only ever holds ciphertext it cannot read. Nothing is stored
 in the browser, and the session ends when you log out, close the tab, or stay idle for 10 minutes.
 
-- A strict Content Security Policy ([nginx.conf](nginx.conf)) allows scripts from the page itself only (plus
-  WebAssembly, which libsodium needs to run Argon2id), no inline script or style, and network requests only to the
-  official vault and the official API.
-- Requests carry no cookies and no referrer, and a redirect is an error, so a login hash or a device key never
-  follows a response somewhere else.
-- The DOM is built from text only (`h()` in `src/dom.js`): nothing that comes from the vault or the API is parsed
-  as HTML.
-- The one request to the API fetches the EFSA reference table the targets are computed from. It carries no
-  parameter, credential, cookie or referrer, so nothing about you reaches the API; the table is kept in memory for
-  the session and computed against in the browser.
+To see the page without an account, log in with username `demo` and passphrase `demo`: it opens a fictional
+journal shipped next to the page (`demo-vault.json`), decrypted the same way, without contacting the vault.
+
+## Develop
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
@@ -52,11 +46,37 @@ npm test            # unit tests, plus an integration test when ../vault is ther
 npm run build       # dist/: one script, one stylesheet, one page
 ```
 
-The page talks to the official vault and API, which allow browsers from the official page's origin only. To see your
-own build, run it against a local vault: see "Trying the page against a local vault" in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+Hosted as an nginx container (`Dockerfile`, `nginx.conf`: strict CSP, the only allowed network destinations
+are the vault, the API and this origin for the demo file). The vault must list this origin in `VAULT_CORS_ORIGINS`, and the
+API must allow it in CORS for `GET /reference-intakes`: the EFSA table the targets are computed from. That
+request carries nothing about you; the table is kept in memory for the session and computed against here.
 
-## Running with Docker
+## Use your own vault and API
+
+The image talks to the official vault and API unless you give it other addresses when the container starts:
+
+| Variable | Default | What it is |
+| --- | --- | --- |
+| `VAULT_URL` | `https://vault.pocketnutrition.org` | The vault the page logs in to and reads from |
+| `API_URL` | `https://api.pocketnutrition.org` | The Nutrition API it fetches the reference table from (`GET /reference-intakes`) |
+
+```sh
+docker run -p 8080:80 -e VAULT_URL=https://vault.example.org -e API_URL=https://api.example.org <image>
+```
+
+At start, `docker/configure-addresses.sh` writes them into the served script and into the CSP's `connect-src`
+(as origins: `https://host[:port]`). Unset or empty, nothing is rewritten and the image serves exactly what it was
+built with. Each value must be an absolute `https://` address made of letters, digits, dots and hyphens, with an
+optional port and path, and no trailing query, fragment, user name, quote, space, comma or semicolon; plain
+`http://` is accepted only for `localhost` and `127.0.0.1`, to try the page on one machine. Any other value stops
+the container with a message naming the variable. Rewriting needs a writable file system (the default for Docker).
+
+Only the container's environment sets these addresses: the page never reads one from its URL or anything a
+visitor sends, so a link cannot point a viewer at another vault to collect a passphrase. Your vault must list
+the viewer's origin in `VAULT_CORS_ORIGINS`, and your API must allow it in CORS.
+
+The target calculation is a port of the sandbox reference (`src/targets/`) and runs the shared vector suites
+of `pocket-nutrition-contracts`, copied in `test/vectors/` (version in `CONTRACTS_VERSION`).
 
 ```bash
 docker build -t vault-web .             # runs npm ci, npm test and npm run build; needs no secrets

@@ -19,6 +19,24 @@ export function saltFromSodium(mg) {
   return mg === null || mg === undefined ? null : roundHalfUp(mg * SALT_PER_SODIUM_MG * 10) / 10;
 }
 
+/** A target's shape, named as the apps name it: a goal (min only, or energy's min = max), a range, or a limit (max only). */
+export function targetKind(target) {
+  if (target.min !== null) return target.max === null || target.max === target.min ? 'goal' : 'range';
+  return target.max === null ? null : 'limit';
+}
+
+/**
+ * A target written as the apps write it: "2 588 kcal", "291–388 g", "≥ 62 g", "≤ 5 g".
+ * `format` turns one value into its displayed number; `unit` follows the last number.
+ */
+export function targetText(target, format, unit) {
+  const { min, max } = target;
+  if (min !== null && max !== null) return min === max ? `${format(min)} ${unit}` : `${format(min)}–${format(max)} ${unit}`;
+  if (min !== null) return `≥ ${format(min)} ${unit}`;
+  if (max !== null) return `≤ ${format(max)} ${unit}`;
+  return null;
+}
+
 const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
 
 /**

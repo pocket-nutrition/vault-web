@@ -23,7 +23,8 @@ test('the group bar lists the group sites, with the journal as the current one',
 
 test('every link leaves through https or stays on this page', () => {
   for (const [, href] of page.matchAll(/href="([^"]*)"/g)) {
-    assert.ok(href === '/' || href === 'style.css' || href === 'data:,' || href.startsWith('https://'), href);
+    const local = ['/', 'style.css', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png'];
+    assert.ok(local.includes(href) || href.startsWith('https://'), href);
   }
 });
 

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { fetchReferenceTable, ReferenceIntakesError } from '../src/referenceIntakes.js';
@@ -44,11 +43,4 @@ test('offline, a server error, or a table with no usable row are errors the page
   await assert.rejects(fetchReferenceTable({ fetchImpl: fakeFetch({ status: 503, body: {} }).fetchImpl }), /server/);
   await assert.rejects(fetchReferenceTable({ fetchImpl: fakeFetch({ status: 200, body: { values: [] } }).fetchImpl }), /empty/);
   await assert.rejects(fetchReferenceTable({ fetchImpl: fakeFetch({ status: 200, body: [] }).fetchImpl }), /malformed/);
-});
-
-test('the CSP allows exactly the vault and the API as network destinations, and nothing inline', () => {
-  const conf = readFileSync(new URL('../nginx.conf', import.meta.url), 'utf8');
-  const csp = /Content-Security-Policy "([^"]+)"/.exec(conf)[1];
-  assert.equal(csp, "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; " +
-    "connect-src https://vault.pocketnutrition.org https://api.pocketnutrition.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
 });

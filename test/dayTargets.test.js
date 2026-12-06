@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createTargetModel, saltFromSodium } from '../src/dayTargets.js';
+import { createTargetModel, saltFromSodium, targetKind, targetText } from '../src/dayTargets.js';
 import { targetDetails } from '../src/targets/dailyTargets.js';
 import { emptyTargetSettings } from '../src/targetRecords.js';
 
@@ -103,4 +103,25 @@ test('salt is sodium x 2.5 / 1000, one decimal, half-up', () => {
   assert.equal(saltFromSodium(2000), 5);
   assert.equal(saltFromSodium(2460), 6.2);
   assert.equal(saltFromSodium(null), null);
+});
+
+test('a safe and sufficient intake (sodium) is a limit, named SSI in the explanation (contracts 2.8.0)', () => {
+  const table = [...TABLE, row('sodiumMg', 'ssi', 2, 'g/day')];
+  const { targets } = targetDetails(table, { ageYears: 36, basis: 'average', situation: 'none', pal: 1.6, weightKg: 70 });
+  const sodium = targets.find((t) => t.nutrientKey === 'sodiumMg');
+  assert.deepEqual(sodium, { nutrientKey: 'sodiumMg', unit: 'mg', min: null, max: 2000, upperLimit: null, sources: ['src/sodiumMg'], valueKinds: ['ssi'] });
+  assert.equal(targetKind(sodium), 'limit');
+  const salt = (mg) => String(saltFromSodium(mg));
+  assert.equal(targetText(sodium, salt, 'g'), '≤ 5 g');
+});
+
+test('targets read as the apps write them', () => {
+  const plain = (v) => String(v);
+  assert.equal(targetText({ min: 2588, max: 2588 }, plain, 'kcal'), '2588 kcal');
+  assert.equal(targetText({ min: 291, max: 388 }, plain, 'g'), '291–388 g');
+  assert.equal(targetText({ min: 62, max: null }, plain, 'g'), '≥ 62 g');
+  assert.equal(targetText({ min: null, max: 50 }, plain, 'g'), '≤ 50 g');
+  assert.equal(targetText({ min: null, max: null }, plain, 'g'), null);
+  assert.deepEqual([[2588, 2588], [291, 388], [62, null], [null, 50], [null, null]].map(([min, max]) => targetKind({ min, max })),
+    ['goal', 'range', 'goal', 'limit', null]);
 });

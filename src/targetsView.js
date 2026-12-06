@@ -4,7 +4,7 @@
 // week, a trend for one nutrient and "How is this calculated". Rings never turn red: past 100 % a second
 // lap is drawn in a muted tone. Salt is shown from sodium. Everything is computed by dayTargets.js.
 
-import { saltFromSodium, TREND_LENGTHS, WEEK_DAYS } from './dayTargets.js';
+import { saltFromSodium, targetKind, targetText as writeTarget, TREND_LENGTHS, WEEK_DAYS } from './dayTargets.js';
 import { externalLink, h, svg } from './dom.js';
 import { DEFAULT_PHYTATE } from './targets/dailyTargets.js';
 import { ACTIVITY_LEVELS, MEDICAL_PRESETS, NUTRIENT_GROUPS, NUTRIENT_KEYS, WEEKLY_KEYS } from './targets/nutrients.js';
@@ -27,13 +27,11 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
     if (value === null || value === undefined) return tt.unknown;
     return isSalt(key, asSalt) ? `${number.format(saltFromSodium(value))} g` : `${number.format(value)} ${unit}`;
   }
+  /** "≥ 62 g", "≤ 5 g" (sodium as salt unless `asSalt` is false), as the apps write a target. */
   function targetText(target, asSalt = true) {
-    const show = (value) => amount(target.nutrientKey, target.unit, value, asSalt);
-    const { min, max } = target;
-    if (min !== null && max !== null) return min === max ? show(min) : tt.between(show(min), show(max));
-    if (min !== null) return tt.atLeast(show(min));
-    if (max !== null) return tt.upTo(show(max));
-    return tt.status['no-target'];
+    const salt = isSalt(target.nutrientKey, asSalt);
+    const format = (value) => number.format(salt ? saltFromSodium(value) : value);
+    return writeTarget(target, format, salt ? 'g' : target.unit) ?? tt.status['no-target'];
   }
   const isLimit = (target) => target && target.min === null && target.max !== null;
 
@@ -259,7 +257,9 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
     const kinds = target.overridden ? [tt.yours] : (target.valueKinds ?? []).map((kind) => tt.kinds[kind] ?? kind);
     if (target.upperLimit !== null) kinds.push(`${tt.kinds.ul} · ${tt.upperLevel(amount(target.nutrientKey, target.unit, target.upperLimit, false))}`);
     return h('li', { class: 'detail-row' },
-      h('div', { class: 'detail-head' }, h('span', {}, name(target.nutrientKey, false)), h('span', { class: 'detail-total' }, targetText(target, false))),
+      // As in the apps' explanation: "Salt  ≤ 5 g · limit".
+      h('div', { class: 'detail-head' }, h('span', {}, name(target.nutrientKey)),
+        h('span', { class: 'detail-total' }, [targetText(target), tt.targetKind[targetKind(target)]].filter(Boolean).join(' · '))),
       kinds.map((kind) => h('p', { class: 'soft' }, kind)),
       target.sources.length
         ? h('p', { class: 'soft sources' }, `${tt.sources}${lang === 'fr' ? ' : ' : ': '}`,

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // What the vault holds, as the viewer shows it. `meal` records are the journal (format: MealRecordPayload v1
-// and v2 in the iOS app); `capture` records are voice dictations; `profile`, `targets` and `weight` records
-// are the daily-targets settings (see targetRecords.js). Anything that does not open or does not parse is
+// to v3 in the iOS app, v3 being v2 with per-food macros); `capture` records are voice dictations; `profile`,
+// `targets` and `weight` records are the daily-targets settings (see targetRecords.js). Anything that does not open or does not parse is
 // skipped, never shown half-trusted.
 
 import { addTargetRecord, emptyTargetSettings, TARGET_RECORD_TYPES } from './targetRecords.js';
@@ -20,8 +20,12 @@ function parseJson(plaintext) {
 
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 
-/** Meal record versions this viewer reads. v2 adds an optional `slot` and `nutrients`. */
-const READABLE_MEAL_VERSIONS = [1, 2];
+/**
+ * Meal record versions this viewer reads. v2 adds an optional `slot` and `nutrients`, and later an optional
+ * `macros` per item (meal-logging step 4: the food's own energy and macros, not shown here yet), additive so
+ * the version stays 2. The apps briefly wrote that format as v3, which reads the same.
+ */
+const READABLE_MEAL_VERSIONS = [1, 2, 3];
 
 const TOTALS_KEYS = { energy_kcal: 'energyKcal', protein_g: 'proteinG', carbohydrates_g: 'carbohydratesG', fat_g: 'fatG' };
 

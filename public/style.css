@@ -44,6 +44,8 @@ body {
  * Change the three repositories together.
  */
 .pn-wordmark { display: inline-flex; align-items: baseline; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.pn-wordmark .pn-wordmark-symbol { align-self: center; width: auto; height: 1.5em; margin-right: 0.45em; }
+.pn-wordmark .pn-wordmark-tile { align-self: center; width: 1.6em; width: round(1.6em, 2px); height: 1.6em; height: round(1.6em, 2px); margin-right: 0.45em; transform: translateY(-0.12em); transform: translateY(round(-0.12em, 1px)); }
 .pn-wordmark .pn-wordmark-mark { color: var(--carrot); }
 .pn-wordmark .pn-wordmark-suffix { margin-left: 0.5rem; font-family: var(--font-body); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
 
@@ -63,12 +65,24 @@ body {
 .site-nav .lang-switch button { font: inherit; padding: 0 0 0.1rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--ink-soft); cursor: pointer; }
 .site-nav .lang-switch button:hover { color: var(--leaf-deep); }
 .site-nav .lang-switch button[aria-pressed="true"] { border-bottom-color: var(--carrot); color: var(--ink); }
-.group-bar-link:focus-visible, .site-nav .lang-switch button:focus-visible { outline: 2px solid var(--carrot); outline-offset: 2px; border-radius: 4px; }
+/* Keyboard focus: the design system's ring, a 3px carrot ring backed by a 2px ink band (13.8:1 on paper,
+   carrot 4.9:1 on the dark bar). Group bar links are as tall as the bar: theirs sits inside it. */
+.site-nav .lang-switch button:focus-visible { outline: 3px solid var(--carrot); outline-offset: 2px; border-radius: 4px; box-shadow: 0 0 0 2px var(--ink); }
+.group-bar-link { position: relative; }
+.group-bar-link:focus-visible { outline: none; }
+.group-bar-link:focus-visible::after { content: ''; position: absolute; inset: 0.3rem -0.45rem; border: 3px solid var(--carrot); border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ink); pointer-events: none; }
 
 @media (max-width: 860px) {
   .group-bar-inner { overflow-x: auto; scrollbar-width: none; }
   .group-bar-inner::-webkit-scrollbar { display: none; }
   .group-bar-sites { gap: 1rem; }
+}
+/* Phones: the site's name goes under the wordmark, or the bar is wider than a 320px screen. */
+@media (max-width: 30rem) {
+  .site-nav-inner { gap: 1rem; }
+  .site-nav .pn-wordmark:has(> .pn-wordmark-suffix) { display: inline-grid; grid-template-columns: repeat(4, auto); align-items: baseline; }
+  .site-nav .pn-wordmark:has(> .pn-wordmark-suffix) .pn-wordmark-tile { grid-row: 1 / span 2; align-self: center; transform: none; }
+  .site-nav .pn-wordmark .pn-wordmark-suffix { grid-row: 2; grid-column: 2 / -1; margin: 0.3rem 0 0; line-height: 1; }
 }
 
 .site-footer { background: var(--ink); font-size: 0.86rem; line-height: 1.6; color: rgb(250 247 240 / 0.75); }
@@ -83,7 +97,7 @@ body {
 .site-footer-links { display: grid; gap: 0.55rem; list-style: none; margin: 0; padding: 0; }
 .site-footer a { color: rgb(250 247 240 / 0.85); text-decoration: none; }
 .site-footer a:hover { color: var(--carrot-soft); }
-.site-footer a:focus-visible { outline: 2px solid var(--carrot); outline-offset: 2px; border-radius: 2px; }
+.site-footer a:focus-visible { outline: 3px solid var(--carrot); outline-offset: 2px; border-radius: 2px; box-shadow: 0 0 0 2px var(--ink); }
 .site-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgb(250 247 240 / 0.15); font-size: 0.76rem; color: rgb(250 247 240 / 0.62); }
 .site-footer-bottom-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
 .site-footer .site-footer-love { margin-top: 1.75rem; text-align: center; font-size: 0.76rem; color: rgb(250 247 240 / 0.62); }
@@ -131,6 +145,8 @@ button.quiet:hover:not(:disabled), .button.quiet:hover { background: var(--cream
 
 .notice { background: var(--cream); border-radius: var(--radius-sm); padding: 0.75rem 1rem; font-size: 0.9rem; }
 .notice.error { background: var(--bad-soft); color: var(--bad); }
+.notice.demo-banner { border-left: 4px solid var(--leaf); font-weight: 600; margin: 0 0 1rem; }
+.demo-hint { margin: 1rem 0 0; }
 
 header.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 0.25rem; }
 header.bar h1 { margin: 0; }
