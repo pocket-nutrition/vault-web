@@ -29,7 +29,7 @@ const vault = createVaultClient({ baseUrl: VAULT_URL });
  * `targets` is null when the vault holds no daily-targets settings: the page then looks exactly as before
  * and fetches nothing from the API. The reference table, once fetched, lives in `targets.reference` only.
  * A demo session has no `apiKey` and keeps both languages of the fictional vault in `journals`.
- * @type {{ apiKey: string | null, journal: { meals: any[], dictations: any[], targets: object }, tab: string, view: object | null,
+ * @type {{ apiKey: string | null, journal: { meals: any[], targets: object }, tab: string, view: object | null,
  *          targets: object | null, journals?: { en: object, fr: object } } | null}
  */
 let session = null;
@@ -377,7 +377,6 @@ function journalView() {
   }
   let content;
   if (tab === 'targets' && targets) content = targetsView.targetsTab({ ...targets, today: today() });
-  else if (tab === 'dictations') content = dictationsSection(journal.dictations);
   else content = mealsSection(journal.meals);
   render(
     demoBanner(),
@@ -385,7 +384,6 @@ function journalView() {
     h('p', { class: 'soft' }, t.readOnly, session.journals ? null : ` ${t.webDevice}`),
     h('nav', { class: 'tabs' },
       tabButton('journal', `${t.journal} (${journal.meals.length})`),
-      tabButton('dictations', `${t.dictations} (${journal.dictations.length})`),
       targets ? tabButton('targets', tt.tab) : null),
     content);
 }
@@ -424,12 +422,6 @@ function mealsSection(meals) {
         h('ul', { class: 'meals' }, group.meals.map(mealRow))])))));
 }
 
-function dictationsSection(dictations) {
-  if (!dictations.length) return h('p', { class: 'notice' }, t.emptyDictations);
-  return h('section', {}, dictations.map((dictation) => h('article', { class: 'card' },
-    h('blockquote', {}, dictation.transcript),
-    h('p', { class: 'soft' }, dictation.heard.join(' · ')))));
-}
 
 function download(csv) {
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

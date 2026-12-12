@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { csvCell, groupByDay, groupBySlot, parseDictation, parseMeal, readVault, slotForMinutes, toCsv } from '../src/journal.js';
+import { csvCell, groupByDay, groupBySlot, parseMeal, readVault, slotForMinutes, toCsv } from '../src/journal.js';
 
 const bytes = (value) => new TextEncoder().encode(typeof value === 'string' ? value : JSON.stringify(value));
 
@@ -36,23 +36,23 @@ test('items with no usable label or weight are dropped, the rest kept', () => {
   assert.deepEqual(meal.items.map((item) => item.label), ['ok']);
 });
 
-test('a dictation is read only when it is a finished one for this record', () => {
-  const payload = { v: 1, record_id: 'c1', status: 'done', result: { transcript: 'deux oeufs', language: 'fr', items: [{ raw_text: 'deux oeufs' }] } };
-  assert.deepEqual(parseDictation(bytes(payload), 'c1'), { id: 'c1', transcript: 'deux oeufs', heard: ['deux oeufs'] });
-  assert.equal(parseDictation(bytes(payload), 'other'), null);
-  assert.equal(parseDictation(bytes({ ...payload, status: 'failed' }), 'c1'), null);
-});
-
-test('only readable meal and dictation records make it through, and tombstones are ignored', () => {
+test('only readable meal records make it through; tombstones and capture records are ignored', () => {
   const records = [
     { id: 'a1', type: 'meal', deleted: false },
     { id: 'gone', type: 'meal', deleted: true },
     { id: 'locked', type: 'meal', deleted: false },
     { id: 'other', type: 'weight', deleted: false },
+    { id: 'c1', type: 'capture', deleted: false },
   ];
-  const opened = readVault(records, (record) => (record.id === 'a1' ? bytes(mealJson()) : null));
-  assert.equal(opened.meals.length, 1);
-  assert.equal(opened.dictations.length, 0);
+  const capture = { v: 1, record_id: 'c1', status: 'done', result: { transcript: 'deux oeufs', language: 'fr', items: [{ raw_text: 'deux oeufs' }] } };
+  const opened = [];
+  const read = readVault(records, (record) => {
+    opened.push(record.id);
+    return record.id === 'a1' ? bytes(mealJson()) : record.id === 'c1' ? bytes(capture) : null;
+  });
+  assert.equal(read.meals.length, 1);
+  assert.deepEqual(Object.keys(read).sort(), ['meals', 'targets']);
+  assert.ok(!opened.includes('c1'), 'a capture record is not even opened');
 });
 
 test('meals are grouped by day, newest first, with daily totals', () => {

@@ -4,13 +4,12 @@ A read-only web viewer for your [Pocket Nutrition](https://pocketnutrition.org) 
 journal in your browser, never on a server. The official page is
 [me.pocketnutrition.org](https://me.pocketnutrition.org).
 
-Log in with your username and passphrase to see your journal and dictations and to export the journal as CSV.
+Log in with your username and passphrase to see your journal and to export the journal as CSV.
 
 ## What it shows
 
 - **Journal:** your meals, newest day first, with each day's totals, and an export of the journal as CSV (one row
   per ingredient).
-- **Dictations:** what you said to the app and the foods it heard.
 - **Daily targets**, when the app has them set up, read-only: rings on each day, a day detail, the week, a trend
   for one nutrient and how each target is calculated.
 - Two-factor login (authenticator code or recovery code) when the account has it, and English or French
@@ -31,7 +30,8 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Prerequisites
 
-- Node.js 22 and npm (the version of the `node:22-alpine` image in the [Dockerfile](Dockerfile), which CI uses too)
+- Node.js 25 and npm (the version of the `node:25-alpine` image in the [Dockerfile](Dockerfile), which CI uses too;
+  Node.js 22 or newer is enough to run the tests and the build locally)
 - Docker, to build or run the container image (optional)
 - Python 3.12 and a clone of [vault](https://github.com/pocket-nutrition/vault), only to run the integration test or
   to try the page against a local vault (optional)
@@ -75,9 +75,6 @@ Only the container's environment sets these addresses: the page never reads one 
 visitor sends, so a link cannot point a viewer at another vault to collect a passphrase. Your vault must list
 the viewer's origin in `VAULT_CORS_ORIGINS`, and your API must allow it in CORS.
 
-The target calculation is a port of the sandbox reference (`src/targets/`) and runs the shared vector suites
-of `pocket-nutrition-contracts`, copied in `test/vectors/` (version in `CONTRACTS_VERSION`).
-
 ```bash
 docker build -t vault-web .             # runs npm ci, npm test and npm run build; needs no secrets
 docker run --rm -p 8080:80 vault-web    # http://localhost:8080
@@ -96,14 +93,11 @@ This is how the official page is hosted: nginx serves the built page on port 80 
 `VAULT_CORS_ORIGINS`, and the [API](https://github.com/pocket-nutrition/api) must allow it in CORS for
 `GET /reference-intakes`: the EFSA table the targets are computed from.
 
-## Using another vault
+## Trying a build against a local vault
 
-The addresses of the vault and of the API are fixed for the official deployment: `OFFICIAL_VAULT` in
-`src/vault.js`, `OFFICIAL_API` in `src/referenceIntakes.js`, the `connect-src` of the CSP in `nginx.conf` and the
-test that pins that CSP (`test/referenceIntakes.test.js`). A self-hosted vault therefore needs those changed. For a
-quick trial, `VAULT_URL` and `API_URL` replace the two addresses when you run `npm run build` (see
-[CONTRIBUTING.md](CONTRIBUTING.md)), but the CSP of the image still blocks any other host. Configurable addresses
-are planned.
+`VAULT_URL` and `API_URL` can also be set when you run `npm run build`, to try your own build of the page against a
+vault and an API on your machine: see [CONTRIBUTING.md](CONTRIBUTING.md). For a deployed page, set them on the
+container instead (see "Use your own vault and API" above), so that the CSP follows.
 
 ## Testing
 

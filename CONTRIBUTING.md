@@ -6,8 +6,8 @@ few rules are strict: read "Invariants" below before you change anything that to
 
 ## Development setup
 
-You need Node.js 22 (the version of the `node:22-alpine` build image in the [Dockerfile](Dockerfile), which CI
-uses too) and npm.
+You need Node.js 25 (the version of the `node:25-alpine` build image in the [Dockerfile](Dockerfile), which CI
+uses too) and npm. Node.js 22 or newer is enough to run the tests and the build locally.
 
 ```bash
 git clone https://github.com/pocket-nutrition/vault-web.git
@@ -46,8 +46,11 @@ are skipped without it (the Docker build has no siblings, so it skips them too):
 |------|--------|
 | `test/crypto.test.js` | Key derivation and record opening against the shared known answers, the KDF floor, tampering |
 | `test/vault.test.js` | The vault client: no cookies, no referrer, no redirects, error kinds, paging, two-factor |
-| `test/journal.test.js` | Reading decrypted meals and dictations, grouping by day, the CSV and its formula safety |
-| `test/referenceIntakes.test.js` | The reference-table request and its parsing, and the pin on the CSP in `nginx.conf` |
+| `test/journal.test.js` | Reading decrypted meals (capture records are skipped), grouping by day, the CSV and its formula safety |
+| `test/referenceIntakes.test.js` | The reference-table request and its parsing |
+| `test/addresses.test.js` | The pin on the CSP in `nginx.conf`, and `docker/configure-addresses.sh` (`VAULT_URL`, `API_URL` at container start) |
+| `test/demo.test.js` | The demo account: the fictional vault, its moved dates, and no request to the vault |
+| `test/chrome.test.js`, `test/i18n.test.js` | The page shell (no inline script or style, links, language switch) and the English and French strings |
 | `test/targetRecords.test.js`, `test/dayTargets.test.js` | The daily-targets records and the view model |
 | `test/vectors.test.js` | The shared daily-targets vector suites, run against `src/targets/` |
 | `test/integration.test.js` | A real vault server read back through this viewer's code |
@@ -68,7 +71,7 @@ page's origin only. To see your own build, run it against a vault on your machin
    VAULT_CORS_ORIGINS=http://localhost:8080 .venv/bin/uvicorn app.main:build --factory --port 8000
    ```
 
-2. Seed it with a demo account, a few meals, a dictation and daily targets. The script prints the username and the
+2. Seed it with a demo account, a few meals, a capture record (which the page skips) and daily targets. The script prints the username and the
    passphrase, and refuses any address on `pocketnutrition.org`:
 
    ```bash
@@ -107,7 +110,7 @@ short:
 - Nothing readable leaves the browser. The passphrase, the keys and the decrypted journal stay in the memory of the
   page: no localStorage, sessionStorage, IndexedDB, cookies or URL state, and nothing is logged.
 - No new network destination and no third-party script, font or style. The CSP in `nginx.conf` allows only the
-  official vault and API, and `test/referenceIntakes.test.js` pins it: changing either needs a reason in the pull
+  official vault and API, and `test/addresses.test.js` pins it: changing either needs a reason in the pull
   request.
 - Build the DOM with `h()` from `src/dom.js` (text only). Never `innerHTML`, never inline script or style.
 - The page is read-only: it never writes to the vault.
@@ -124,7 +127,7 @@ JavaScript file starts with `// SPDX-License-Identifier: AGPL-3.0-or-later`, and
 ## Branch and PR workflow
 
 1. Fork the repository and create a feature branch off `main`.
-2. Make focused commits with clear messages (e.g. `fix: handle a dictation with an empty transcript`).
+2. Make focused commits with clear messages (e.g. `fix: skip a meal record with an empty item list`).
 3. Ensure `npm test` and `npm run build` pass locally.
 4. Open a pull request against `main` and fill in the template: what changes and why, and which tests cover it.
 5. Be responsive to review feedback. Small, focused PRs are easier to review and merge.

@@ -10,11 +10,11 @@ echo "=== Pocket Nutrition Vault Web Setup ==="
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 # Check prerequisites
-command -v node >/dev/null 2>&1 || { echo "Error: Node.js 22 or newer is required."; exit 1; }
+command -v node >/dev/null 2>&1 || { echo "Error: Node.js 22 or newer is required (CI and the image use 25)."; exit 1; }
 command -v npm >/dev/null 2>&1 || { echo "Error: npm is required (it comes with Node.js)."; exit 1; }
 node_major="$(node -p 'process.versions.node.split(".")[0]')"
 if [ "${node_major}" -lt 22 ]; then
-  echo "Error: Node.js 22 or newer is required (found $(node --version))."
+  echo "Error: Node.js 22 or newer is required, 25 recommended as in CI and the image (found $(node --version))."
   exit 1
 fi
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Development only: creates an account with a few meals, a dictation and daily-targets settings in a LOCAL
+// Development only: creates an account with a few meals, a capture record (which the viewer skips) and daily-targets settings in a LOCAL
 // vault, built the way the iOS app builds one, so the page can be tried without a phone.
 //   node scripts/dev-seed.mjs http://127.0.0.1:8000      (prints the username and passphrase)
 

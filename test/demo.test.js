@@ -59,9 +59,8 @@ test('the demo opens the fictional vault and sends no request but the demo file:
   assert.ok(urls.every((url) => !url.includes('vault.pocketnutrition.org')));
 
   for (const lang of ['en', 'fr']) {
-    const { meals, dictations, targets } = journals[lang];
+    const { meals, targets } = journals[lang];
     assert.ok(meals.length > 50, `${lang}: ${meals.length} meals`);
-    assert.equal(dictations.length, 2);
     assert.equal(targets.profiles.length, 1);
     assert.equal(targets.hasTargetsRecord, true);
     assert.equal(targets.weights.length, 4, 'weight ids and dates moved together');
@@ -75,7 +74,6 @@ test('the demo opens the fictional vault and sends no request but the demo file:
   const labels = (lang) => new Set(journals[lang].meals.flatMap((meal) => meal.items.map((item) => item.label)));
   assert.ok(labels('en').has('Rice') && !labels('en').has('Riz'));
   assert.ok(labels('fr').has('Riz') && !labels('fr').has('Rice'));
-  assert.match(journals.fr.dictations[0].transcript, /flocons/);
 });
 
 test('opened a year later, the demo still ends today', async () => {

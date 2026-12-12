@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // What the vault holds, as the viewer shows it. `meal` records are the journal (format: MealRecordPayload v1
-// to v3 in the iOS app, v3 being v2 with per-food macros); `capture` records are voice dictations; `profile`,
+// to v3 in the iOS app, v3 being v2 with per-food macros); `capture` records (a photo or voice capture's
+// result) are skipped: the apps delete them once imported; `profile`,
 // `targets` and `weight` records are the daily-targets settings (see targetRecords.js). Anything that does not open or does not parse is
 // skipped, never shown half-trusted.
 
@@ -76,41 +77,24 @@ export function parseMeal(plaintext, expectedId) {
   };
 }
 
-/** A finished dictation: what was said and the foods heard. Null for anything else. */
-export function parseDictation(plaintext, expectedId) {
-  const payload = parseJson(plaintext);
-  if (!payload || payload.v !== 1 || payload.record_id !== expectedId || payload.status !== 'done') return null;
-  const result = payload.result;
-  if (!result || typeof result.transcript !== 'string' || !Array.isArray(result.items)) return null;
-  return {
-    id: expectedId,
-    transcript: result.transcript,
-    heard: result.items.map((item) => item?.raw_text).filter((text) => typeof text === 'string'),
-  };
-}
-
 /** Opens and parses everything readable. `openRecord(record)` returns plaintext bytes or null. */
 export function readVault(records, openRecord) {
   const meals = [];
-  const dictations = [];
   let targets = emptyTargetSettings();
   for (const record of records) {
     if (record.deleted) continue;
     const isTargetRecord = TARGET_RECORD_TYPES.has(record.type);
-    if (record.type !== 'meal' && record.type !== 'capture' && !isTargetRecord) continue;
+    if (record.type !== 'meal' && !isTargetRecord) continue;
     const plaintext = openRecord(record);
     if (!plaintext) continue;
     if (isTargetRecord) {
       targets = addTargetRecord(targets, record, plaintext);
-    } else if (record.type === 'meal') {
+    } else {
       const meal = parseMeal(plaintext, record.id);
       if (meal) meals.push(meal);
-    } else {
-      const dictation = parseDictation(plaintext, record.id);
-      if (dictation) dictations.push(dictation);
     }
   }
-  return { meals, dictations, targets };
+  return { meals, targets };
 }
 
 /** Local calendar day, `YYYY-MM-DD`, of a timestamp in seconds. */

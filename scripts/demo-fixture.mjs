@@ -120,13 +120,6 @@ function mealPayload({ id, slot, savedAt, foods }, lang) {
   };
 }
 
-const DICTATIONS = {
-  en: [['a bowl of oats with milk and a banana', ['a bowl of oats', 'milk', 'a banana']],
-    ['roast chicken with rice and some broccoli', ['roast chicken', 'rice', 'some broccoli']]],
-  fr: [['un bol de flocons d’avoine avec du lait et une banane', ['un bol de flocons d’avoine', 'du lait', 'une banane']],
-    ['du poulet rôti avec du riz et un peu de brocoli', ['du poulet rôti', 'du riz', 'un peu de brocoli']]],
-};
-
 /** Daily-targets settings: a made-up adult profile, a sugar ceiling, a few weigh-ins. */
 function targetRecords() {
   return [
@@ -148,10 +141,6 @@ const { kdf, userKey, keyring } = createAccountKeys(DEMO_PASSPHRASE);
 const plan = mealPlan();
 const recordsFor = (lang) => [
   ...plan.map((meal) => ({ id: meal.id, type: 'meal', payload: mealPayload(meal, lang) })),
-  ...DICTATIONS[lang].map(([transcript, heard], i) => ({ id: `demo-capture-${i + 1}`, type: 'capture', payload: {
-    v: 1, record_id: `demo-capture-${i + 1}`, ticket_id: `demo-ticket-${i + 1}`, status: 'done',
-    result: { transcript, language: lang, items: heard.map((raw_text) => ({ raw_text })) }, error: null,
-  } })),
   ...targetRecords(),
 ].map((record) => sealRecord({ accountId: DEMO_ACCOUNT_ID, userKey, ...record }));
 
