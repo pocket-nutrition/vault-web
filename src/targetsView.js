@@ -6,6 +6,7 @@
 
 import { saltFromSodium, targetKind, targetText as writeTarget, TREND_LENGTHS, WEEK_DAYS } from './dayTargets.js';
 import { externalLink, h, svg } from './dom.js';
+import { isUnknownProgress } from './targets/dayProgress.js';
 import { DEFAULT_PHYTATE } from './targets/dailyTargets.js';
 import { ACTIVITY_LEVELS, MEDICAL_PRESETS, NUTRIENT_GROUPS, NUTRIENT_KEYS, WEEKLY_KEYS } from './targets/nutrients.js';
 import { weightForDay } from './targets/targetHistory.js';
@@ -37,12 +38,13 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
 
   // MARK: - Rings
 
-  function ring(percent, partial) {
-    const value = Math.max(0, percent ?? 0);
+  function ring(percent, partial, unknown) {
+    const value = unknown ? 0 : Math.max(0, percent ?? 0);
     const lap = (cls, length) => svg('circle', {
       class: cls, cx: 18, cy: 18, r: RING_RADIUS, 'stroke-dasharray': `${length} 100`, transform: 'rotate(-90 18 18)',
     });
-    return svg('svg', { class: partial ? 'ring partial' : 'ring', viewBox: '0 0 36 36', 'aria-hidden': 'true' },
+    const cls = unknown ? 'ring unknown' : partial ? 'ring partial' : 'ring';
+    return svg('svg', { class: cls, viewBox: '0 0 36 36', 'aria-hidden': 'true' },
       svg('circle', { class: 'ring-track', cx: 18, cy: 18, r: RING_RADIUS }),
       value > 0 ? lap('ring-fill', Math.min(value, 100)) : null,
       value > 100 ? lap('ring-over', Math.min(value - 100, 100)) : null);
@@ -62,11 +64,14 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
       if (usual !== null) text.push(tt.usual(amount(key, progress.unit, usual)));
       return h('span', { class: 'usual' }, text.join(' · '));
     }
-    const percent = progress.percent === null || progress.percent === undefined ? '–' : String(progress.percent);
-    const label = [`${name(key)}: ${total} / ${targetText(target)}`, `${percent} %`];
-    if (partial) label.push(tt.coverage(progress.knownMeals, progress.totalMeals));
+    // A nutrient no meal of the day knows: an empty dashed ring and "–", never "0 %".
+    const unknown = isUnknownProgress(progress);
+    const percent = unknown || progress.percent === null || progress.percent === undefined ? '–' : String(progress.percent);
+    const label = [`${name(key)}: ${total} / ${targetText(target)}`];
+    if (!unknown) label.push(`${percent} %`);
+    if (partial && !unknown) label.push(tt.coverage(progress.knownMeals, progress.totalMeals));
     return h('span', { class: 'ring-item', title: label.join(' · ') },
-      h('span', { class: 'ring-dial', 'aria-hidden': 'true' }, ring(progress.percent, partial), h('span', { class: 'ring-percent' }, percent)),
+      h('span', { class: 'ring-dial', 'aria-hidden': 'true' }, ring(progress.percent, partial, unknown), h('span', { class: 'ring-percent' }, percent)),
       h('span', { class: 'ring-label' }, name(key)),
       h('span', { class: 'ring-value' }, total),
       isLimit(target) ? h('span', { class: 'limit-marker' }, tt.limit) : null,
@@ -106,7 +111,10 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
     const value = h('span', { class: 'detail-total' }, amount(key, progress.unit, progress.total, false));
     if (key === 'sodiumMg' && progress.total !== null) value.append(` (${tt.salt.toLowerCase()} ${amount(key, progress.unit, progress.total)})`);
     if (target && progress.status !== 'no-target') {
-      lines.push(`${tt.target} ${targetText(target, false)} · ${tt.status[progress.status]} · ${progress.percent ?? 0} %`);
+      // Unknown is never "0 % · under target": the total above already reads "unknown".
+      lines.push(isUnknownProgress(progress)
+        ? `${tt.target} ${targetText(target, false)}`
+        : `${tt.target} ${targetText(target, false)} · ${tt.status[progress.status]} · ${progress.percent ?? 0} %`);
     } else {
       const usual = model.comparison(day, key).average;
       lines.push(usual === null ? tt.status['no-target'] : tt.usual(amount(key, progress.unit, usual, false)));

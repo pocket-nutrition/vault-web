@@ -48,7 +48,7 @@ are skipped without it (the Docker build has no siblings, so it skips them too):
 | `test/vault.test.js` | The vault client: no cookies, no referrer, no redirects, error kinds, paging, two-factor |
 | `test/journal.test.js` | Reading decrypted meals (capture records are skipped), grouping by day, the CSV and its formula safety |
 | `test/referenceIntakes.test.js` | The reference-table request and its parsing |
-| `test/addresses.test.js` | The pin on the CSP in `nginx.conf`, and `docker/configure-addresses.sh` (`VAULT_URL`, `API_URL` at container start) |
+| `test/addresses.test.js` | The pin on the CSP in `nginx.conf`, and `docker/configure-addresses.sh` (`VAULT_URL`, `API_URL`, `DATASET_URL` at container start) |
 | `test/demo.test.js` | The demo account: the fictional vault, its moved dates, and no request to the vault |
 | `test/chrome.test.js`, `test/i18n.test.js` | The page shell (no inline script or style, links, language switch) and the English and French strings |
 | `test/targetRecords.test.js`, `test/dayTargets.test.js` | The daily-targets records and the view model |
@@ -104,7 +104,7 @@ Pull requests that change behavior without an accompanying test will be asked to
 
 ## Invariants
 
-Read the "Invariants" section of [CLAUDE.md](CLAUDE.md) before touching keys, requests, storage or the headers. In
+Read the "Invariants" section of [AGENTS.md](AGENTS.md) before touching keys, requests, storage or the headers. In
 short:
 
 - Nothing readable leaves the browser. The passphrase, the keys and the decrypted journal stay in the memory of the
@@ -159,10 +159,6 @@ The project is licensed under the GNU Affero General Public License v3.0 (`AGPL-
 [LICENSE](LICENSE)). By submitting a contribution you agree that it is licensed under the same terms. The files in
 `test/vectors/` are the exception: they are copied unchanged from contracts and stay under the MPL-2.0.
 
-## Using Claude Code
+## Using a coding agent
 
-This repository includes a [CLAUDE.md](CLAUDE.md) with the commands, the layout and the invariants.
-
-```bash
-claude    # Start Claude Code in the repository root: it reads CLAUDE.md automatically
-```
+This repository includes an [AGENTS.md](AGENTS.md) with the commands, the layout and the invariants.

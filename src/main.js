@@ -3,6 +3,7 @@
 import sodium from 'libsodium-wrappers-sumo';
 
 import { createCrypto, CryptoError, sameKdf } from './crypto.js';
+import { contributorToken, OFFICIAL_DATASET, returnForm, signInState } from './datasetSignIn.js';
 import { createTargetModel } from './dayTargets.js';
 import { h } from './dom.js';
 import { LANGUAGES, pickLanguage, stringsFor } from './i18n.js';
@@ -13,10 +14,11 @@ import { targetStringsFor } from './targetStrings.js';
 import { createTargetsView } from './targetsView.js';
 import { createVaultClient, OFFICIAL_VAULT, VaultApiError } from './vault.js';
 
-// Set at build time (see scripts/build.mjs): the official vault and API, or local ones when trying the page out.
-/* global __VAULT_URL__, __API_URL__ */
+// Set at build time (see scripts/build.mjs): the official vault, API and Food Dataset, or local ones when trying the page out.
+/* global __VAULT_URL__, __API_URL__, __DATASET_URL__ */
 const VAULT_URL = typeof __VAULT_URL__ === 'undefined' ? OFFICIAL_VAULT : __VAULT_URL__;
 const API_URL = typeof __API_URL__ === 'undefined' ? OFFICIAL_API : __API_URL__;
+const DATASET_URL = typeof __DATASET_URL__ === 'undefined' ? OFFICIAL_DATASET : __DATASET_URL__;
 
 // Everything the person typed or decrypted lives in this module's variables and nowhere else: no
 // localStorage, no cookies, no URL. Closing the tab, logging out or a few idle minutes ends it.
@@ -24,6 +26,8 @@ const API_URL = typeof __API_URL__ === 'undefined' ? OFFICIAL_API : __API_URL__;
 const IDLE_MS = 10 * 60 * 1000;
 const app = document.getElementById('app');
 const vault = createVaultClient({ baseUrl: VAULT_URL });
+// Not a secret: the dataset checks it against its own cookie. Set, this visit signs in there and opens no journal.
+const datasetState = signInState(window.location.hash);
 
 /**
  * `targets` is null when the vault holds no daily-targets settings: the page then looks exactly as before
@@ -102,7 +106,7 @@ for (const button of document.querySelectorAll('#lang-switch button[data-lang]')
 function loginView(message = null, isError = true, typed = '') {
   const username = h('input', { id: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, value: typed || null });
   const passphrase = h('input', { id: 'passphrase', type: 'password', autocomplete: 'current-password', required: true });
-  const button = h('button', { type: 'submit' }, t.login);
+  const button = h('button', { type: 'submit' }, datasetState ? t.signInButton : t.login);
   const status = h('p', { class: message && isError ? 'notice error' : 'notice', hidden: !message, role: 'alert' }, message);
 
   const form = h('form', {
@@ -138,13 +142,14 @@ function loginView(message = null, isError = true, typed = '') {
     h('label', {}, t.passphrase, passphrase),
     button,
     status,
-    h('p', { class: 'soft demo-hint' }, t.demoHint.map((part, i) => (i % 2 ? h('strong', {}, part) : part))));
+    datasetState ? null : h('p', { class: 'soft demo-hint' }, t.demoHint.map((part, i) => (i % 2 ? h('strong', {}, part) : part))));
 
   // A message was written in the old language: a redraw drops it, and keeps the username typed so far.
   redraw = () => loginView(null, true, username.value);
   render(
-    h('h1', {}, t.loginHeading),
-    h('p', { class: 'soft' }, t.intro),
+    h('h1', {}, loginHeading()),
+    h('p', { class: 'soft' }, datasetState ? t.signInIntro : t.intro),
+    datasetState ? h('p', {}, h('a', { href: DATASET_URL }, t.signInBack)) : null,
     h('div', { class: 'login' },
       h('div', { class: 'card' }, form),
       h('aside', { class: 'help' },
@@ -154,6 +159,8 @@ function loginView(message = null, isError = true, typed = '') {
         h('p', {}, t.forgotten))));
   username.focus();
 }
+
+const loginHeading = () => (datasetState ? t.signInHeading : t.loginHeading);
 
 function describe(error) {
   if (error instanceof VaultApiError) {
@@ -166,7 +173,7 @@ function describe(error) {
       default: return t.errServer;
     }
   }
-  if (error instanceof DemoError) return t.errDemo;
+  if (error instanceof DemoError) return datasetState ? t.errSignInDemo : t.errDemo;
   if (error instanceof CryptoError) return error.message === 'unacceptable kdf' ? t.errUnsafe : t.errUnreadable;
   return t.errServer;
 }
@@ -190,7 +197,21 @@ async function open(username, passphrase) {
     sodium.memzero(credentials.wrapKey);
     throw error;
   }
-  await unlock(pending, reply);
+  await proceed(pending, reply);
+}
+
+/** The login worked: open the journal, or go back to the Food Dataset signed in. */
+const proceed = (pending, reply) => (datasetState ? returnToDataset(pending, reply) : unlock(pending, reply));
+
+async function returnToDataset({ credentials }, reply) {
+  // Nothing is decrypted here, so the key that could do it goes first.
+  sodium.memzero(credentials.wrapKey);
+  redraw = () => render(h('h1', {}, t.signInHeading), h('p', { class: 'notice' }, t.signInReturning));
+  redraw();
+  const token = await contributorToken(vault, reply.api_key, DATASET_URL);
+  const form = returnForm(h, DATASET_URL, { token, state: datasetState });
+  document.body.append(form);
+  form.submit();
 }
 
 /**
@@ -201,7 +222,7 @@ function twoFactorView(pending, message = null) {
   let useRecovery = false;
   const code = h('input', { id: 'code', autocomplete: 'one-time-code', inputmode: 'numeric', autocapitalize: 'none', spellcheck: 'false', required: true });
   const label = h('label', {}, t.twoFactorCode, code);
-  const button = h('button', { type: 'submit' }, t.login);
+  const button = h('button', { type: 'submit' }, datasetState ? t.signInButton : t.login);
   const status = h('p', { class: 'notice error', hidden: !message, role: 'alert' }, message);
   const toggle = h('button', { type: 'button', class: 'quiet' }, t.useRecoveryCode);
   toggle.onclick = () => {
@@ -237,7 +258,7 @@ function twoFactorView(pending, message = null) {
         return;
       }
       try {
-        await unlock(pending, reply);
+        await proceed(pending, reply);
       } catch (error) {
         loginView(describe(error));
       }
@@ -250,7 +271,7 @@ function twoFactorView(pending, message = null) {
     h('div', { class: 'actions' }, toggle, cancel));
 
   redraw = () => twoFactorView(pending);
-  render(h('h1', {}, t.loginHeading), h('div', { class: 'card' }, form));
+  render(h('h1', {}, loginHeading()), h('div', { class: 'card' }, form));
   code.focus();
 }
 
@@ -281,6 +302,7 @@ async function unlock({ crypto, kdf, credentials }, reply) {
 
 /** The fictional vault (see demo.js): same decrypt path, no vault call, both languages kept in memory. */
 async function openDemo() {
+  if (datasetState) throw new DemoError('no account to sign in with');
   await sodium.ready;
   const journals = await openDemoVault({ crypto: createCrypto(sodium), sodium, today: today() });
   const journal = journals[lang] ?? journals.en;

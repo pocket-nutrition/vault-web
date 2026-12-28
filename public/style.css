@@ -213,6 +213,7 @@ div.rings { background: var(--card); border: 1px solid var(--line); border-radiu
 .ring .ring-fill { stroke: var(--leaf); }
 .ring .ring-over { stroke: var(--over); stroke-width: 2.5; }
 .ring.partial .ring-fill { stroke-opacity: 0.45; }
+.ring.unknown .ring-track { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .usual { font-size: 0.82rem; color: var(--ink-soft); }
 
 /* Day detail, week and explanation lists. */

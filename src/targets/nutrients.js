@@ -2,12 +2,13 @@
 
 // Nutrient keys and the watch-list presets. Keys only: no value of any kind lives here.
 
-/** The 24 nutrient fields of NutritionalProfileResponse, in the schema's order (NutrientTotals.keys). */
+/** The 25 nutrient fields of NutritionalProfileResponse, in the schema's order (NutrientTotals.keys). */
 export const NUTRIENT_KEYS = [
   'energyKcal', 'proteinG', 'fatG', 'carbohydratesG', 'fiberG', 'waterG', 'sugarsG',
   'calciumMg', 'ironMg', 'magnesiumMg', 'sodiumMg', 'vitaminCMg', 'saturatedFatG',
   'monounsaturatedFatG', 'polyunsaturatedFatG', 'cholesterolMg', 'potassiumMg', 'phosphorusMg',
   'zincMg', 'vitaminAUg', 'vitaminDUg', 'vitaminB6Mg', 'vitaminB12Ug', 'niacinMg',
+  'alcoholG',
 ];
 export const NUTRIENT_KEY_SET = new Set(NUTRIENT_KEYS);
 
@@ -24,7 +25,7 @@ export const MEDICAL_PRESETS = new Set(['kidney', 'hypertension', 'diabetes']);
 
 /** Day-detail groups, covering every key once. */
 export const NUTRIENT_GROUPS = {
-  macros: ['energyKcal', 'proteinG', 'carbohydratesG', 'sugarsG', 'fiberG', 'fatG', 'waterG'],
+  macros: ['energyKcal', 'proteinG', 'carbohydratesG', 'sugarsG', 'fiberG', 'fatG', 'alcoholG', 'waterG'],
   fats: ['saturatedFatG', 'monounsaturatedFatG', 'polyunsaturatedFatG', 'cholesterolMg'],
   minerals: ['calciumMg', 'ironMg', 'magnesiumMg', 'sodiumMg', 'potassiumMg', 'phosphorusMg', 'zincMg'],
   vitamins: ['vitaminAUg', 'vitaminB6Mg', 'vitaminB12Ug', 'vitaminCMg', 'vitaminDUg', 'niacinMg'],

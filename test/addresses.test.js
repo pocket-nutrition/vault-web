@@ -12,13 +12,14 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { build } from 'esbuild';
 
+import { OFFICIAL_DATASET } from '../src/datasetSignIn.js';
 import { OFFICIAL_API } from '../src/referenceIntakes.js';
 import { OFFICIAL_VAULT } from '../src/vault.js';
 
 const SCRIPT = new URL('../docker/configure-addresses.sh', import.meta.url).pathname;
 const CONF = readFileSync(new URL('../nginx.conf', import.meta.url), 'utf8');
 const OFFICIAL_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; " +
-  "connect-src 'self' https://vault.pocketnutrition.org https://api.pocketnutrition.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+  "connect-src 'self' https://vault.pocketnutrition.org https://api.pocketnutrition.org; base-uri 'none'; form-action https://community.pocketnutrition.org; frame-ancestors 'none'";
 
 const cspOf = (conf) => /Content-Security-Policy "([^"]+)"/.exec(conf)[1];
 const withConnectSrc = (sources) => OFFICIAL_CSP.replace(/connect-src [^;]+;/, `connect-src ${sources};`);
@@ -63,10 +64,13 @@ test('the built script holds each official address once, as the start-up script 
   assert.equal(OFFICIAL_VAULT, 'https://vault.pocketnutrition.org');
   assert.equal(OFFICIAL_API, 'https://api.pocketnutrition.org');
   assert.equal(count(bundle, `"${OFFICIAL_VAULT}"`), 1);
+  assert.equal(OFFICIAL_DATASET, 'https://community.pocketnutrition.org');
   assert.equal(count(bundle, `"${OFFICIAL_API}"`), 1);
+  assert.equal(count(bundle, `"${OFFICIAL_DATASET}"`), 1);
   const script = readFileSync(SCRIPT, 'utf8');
   assert.match(script, new RegExp(`OFFICIAL_VAULT='${OFFICIAL_VAULT}'`));
   assert.match(script, new RegExp(`OFFICIAL_API='${OFFICIAL_API}'`));
+  assert.match(script, new RegExp(`OFFICIAL_DATASET='${OFFICIAL_DATASET}'`));
 });
 
 test('with no variable, or empty ones, or the official values, nothing is written', () => {
@@ -75,7 +79,7 @@ test('with no variable, or empty ones, or the official values, nothing is writte
     const before = [statSync(join(served, 'app.js')).mtimeMs, statSync(conf).mtimeMs];
     const result = run();
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /official vault and API/);
+    assert.match(result.stdout, /official vault, API and Food Dataset/);
     assert.deepEqual(read(), { js: bundle, conf: CONF });
     assert.deepEqual([statSync(join(served, 'app.js')).mtimeMs, statSync(conf).mtimeMs], before);
   }
@@ -87,7 +91,7 @@ test('custom addresses go into the script and the CSP, and nothing else changes'
   assert.equal(result.status, 0, result.stderr);
   const { js, conf } = read();
   assert.equal(js, bundle.replace(`"${OFFICIAL_VAULT}"`, '"https://vault.example.org"').replace(`"${OFFICIAL_API}"`, '"https://api.example.org:8443"'));
-  assert.equal(count(js, 'pocketnutrition.org"'), 0);
+  assert.equal(count(js, 'pocketnutrition.org"'), 1); // the Food Dataset, not changed here
   const csp = "connect-src 'self' https://vault.example.org https://api.example.org:8443;";
   assert.equal(cspOf(conf), withConnectSrc("'self' https://vault.example.org https://api.example.org:8443"));
   assert.equal(conf, CONF.replace(/connect-src [^;]+;/, csp));
@@ -103,6 +107,14 @@ test('one address can change alone; a path stays in the script and the CSP allow
   assert.equal(count(js, '"https://example.org/vault"'), 1);
   assert.equal(count(js, `"${OFFICIAL_API}"`), 1);
   assert.equal(cspOf(conf), withConnectSrc(`'self' https://example.org ${OFFICIAL_API}`));
+});
+
+test('the Food Dataset can change alone: only the script and form-action follow', () => {
+  const { run, read } = configure({ DATASET_URL: 'https://dataset.example.org/' });
+  assert.equal(run().status, 0);
+  const { js, conf } = read();
+  assert.equal(js, bundle.replace(`"${OFFICIAL_DATASET}"`, '"https://dataset.example.org"'));
+  assert.equal(cspOf(conf), OFFICIAL_CSP.replace(`form-action ${OFFICIAL_DATASET}`, 'form-action https://dataset.example.org'));
 });
 
 test('a vault and API on one origin are listed once', () => {
@@ -137,6 +149,8 @@ test('an invalid address stops the start with a message naming the variable, and
     ['API_URL', 'http://localhost.evil.example'],
     ['API_URL', 'https://api.example.org/a b'],
     ['API_URL', 'javascript:alert(1)'],
+    ['DATASET_URL', 'https://dataset.example.org https://evil.example'],
+    ['DATASET_URL', 'http://dataset.example.org'],
   ];
   for (const [name, value] of invalid) {
     const { run, read } = configure({ [name]: value });

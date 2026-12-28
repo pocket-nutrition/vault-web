@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The few vault calls the viewer needs. Read-only: log in (which makes this browser a device), read every
-// record, log out. Requests carry no cookies and no referrer, and a redirect is an error: the login hash
+// record, ask for a contributor token (sign-in to the Food Dataset), log out. Requests carry no cookies and no referrer, and a redirect is an error: the login hash
 // and the device key must never follow a response somewhere else.
 
 export const OFFICIAL_VAULT = 'https://vault.pocketnutrition.org';
@@ -92,6 +92,16 @@ export function createVaultClient({ baseUrl = OFFICIAL_VAULT, fetchImpl = global
         if (!page.has_more || !(page.cursor > cursor)) return records;
         cursor = page.cursor;
       }
+    },
+
+    /**
+     * A short-lived token for `audience`, the host it will be given to: useless elsewhere. Checked by its
+     * prefix: an owner key must never be handed on.
+     */
+    async createContributorToken(apiKey, audience) {
+      const reply = await call('contributor-tokens', { method: 'POST', key: apiKey, body: { audience } });
+      if (typeof reply?.token !== 'string' || !reply.token.startsWith('pnc_')) throw new VaultApiError('malformed');
+      return reply.token;
     },
 
     /** Revokes this browser's key. Best effort: the page forgets it either way. */

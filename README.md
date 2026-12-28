@@ -24,6 +24,14 @@ in the browser, and the session ends when you log out, close the tab, or stay id
 To see the page without an account, log in with username `demo` and passphrase `demo`: it opens a fictional
 journal shipped next to the page (`demo-vault.json`), decrypted the same way, without contacting the vault.
 
+## Signing in to the Food Dataset site
+
+The [Food Dataset site](https://community.pocketnutrition.org) needs a vault account for reports and votes, and never
+asks for a passphrase itself. It opens this page with `#dataset-signin=<state>`; after the login, the page asks the
+vault for a contributor token made for that site (one hour, proves a code and a role, opens nothing in the vault),
+logs out and posts the token and the state back to `DATASET_URL`. The state is the site's own: it only accepts an answer to a sign-in
+the same browser started.
+
 ## Develop
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
@@ -43,7 +51,7 @@ git clone https://github.com/pocket-nutrition/vault-web.git
 cd vault-web
 ./setup.sh          # checks Node and npm, then runs npm ci
 npm test            # unit tests, plus an integration test when ../vault is there (see Testing)
-npm run build       # dist/: one script, one stylesheet, one page
+npm run build       # dist/: one script, one stylesheet, one page, the third-party licences
 ```
 
 Hosted as an nginx container (`Dockerfile`, `nginx.conf`: strict CSP, the only allowed network destinations
@@ -53,26 +61,27 @@ request carries nothing about you; the table is kept in memory for the session a
 
 ## Use your own vault and API
 
-The image talks to the official vault and API unless you give it other addresses when the container starts:
+The image talks to the official vault, API and Food Dataset unless you give it other addresses when the container starts:
 
 | Variable | Default | What it is |
 | --- | --- | --- |
 | `VAULT_URL` | `https://vault.pocketnutrition.org` | The vault the page logs in to and reads from |
 | `API_URL` | `https://api.pocketnutrition.org` | The Nutrition API it fetches the reference table from (`GET /reference-intakes`) |
+| `DATASET_URL` | `https://community.pocketnutrition.org` | The Food Dataset site it can sign people in to (see below) |
 
 ```sh
 docker run -p 8080:80 -e VAULT_URL=https://vault.example.org -e API_URL=https://api.example.org <image>
 ```
 
 At start, `docker/configure-addresses.sh` writes them into the served script and into the CSP's `connect-src`
-(as origins: `https://host[:port]`). Unset or empty, nothing is rewritten and the image serves exactly what it was
+and `form-action` (as origins: `https://host[:port]`). Unset or empty, nothing is rewritten and the image serves exactly what it was
 built with. Each value must be an absolute `https://` address made of letters, digits, dots and hyphens, with an
 optional port and path, and no trailing query, fragment, user name, quote, space, comma or semicolon; plain
 `http://` is accepted only for `localhost` and `127.0.0.1`, to try the page on one machine. Any other value stops
 the container with a message naming the variable. Rewriting needs a writable file system (the default for Docker).
 
 Only the container's environment sets these addresses: the page never reads one from its URL or anything a
-visitor sends, so a link cannot point a viewer at another vault to collect a passphrase. Your vault must list
+visitor sends, so a link cannot point a viewer at another vault to collect a passphrase, or at another site to collect a sign-in. Your vault must list
 the viewer's origin in `VAULT_CORS_ORIGINS`, and your API must allow it in CORS.
 
 ```bash
@@ -124,14 +133,10 @@ The vault protocol (keys,
 records, threat model) is described in `docs/PROTOCOL.md` of the [vault](https://github.com/pocket-nutrition/vault)
 repository.
 
-## Using with Claude Code
+## Using a coding agent
 
-This project includes a [CLAUDE.md](CLAUDE.md) that gives Claude Code the commands, the layout and the invariants
+This project includes an [AGENTS.md](AGENTS.md) that gives coding agents the commands, the layout and the invariants
 that protect your data.
-
-```bash
-claude    # Start Claude Code — reads CLAUDE.md automatically
-```
 
 ## Contributing
 
@@ -143,4 +148,5 @@ workflow.
 This project is licensed under the GNU Affero General Public License v3.0 (`AGPL-3.0-or-later`): see
 [LICENSE](LICENSE). The files in `test/vectors/` are vendored unchanged from
 [contracts](https://github.com/pocket-nutrition/contracts) and stay under the MPL-2.0. The built page bundles
-[libsodium.js](https://github.com/jedisct1/libsodium.js) (ISC license).
+[libsodium.js](https://github.com/jedisct1/libsodium.js) (ISC license); the build writes the licence of
+every bundled package to `dist/THIRD-PARTY-LICENSES.txt`, served next to `app.js`.

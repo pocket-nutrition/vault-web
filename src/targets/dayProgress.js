@@ -23,6 +23,17 @@ import { addDays, unitOfKey } from './targetHistory.js';
  * @property {boolean} aboveUpperLimit
  */
 
+/**
+ * The day has meals and none of them knows the nutrient. Its `percent` and `status` then describe a known
+ * total of 0, which the person never ate: screens read "unknown" instead of a percentage or a status. A day
+ * with no meal at all is not unknown: nothing logged yet is 0 %. Same rule as the apps' `isUnknown`.
+ * @param {NutrientProgress} progress
+ * @returns {boolean}
+ */
+export function isUnknownProgress(progress) {
+  return progress.totalMeals > 0 && progress.knownMeals === 0;
+}
+
 /** Rounds like targets: kcal and g to whole numbers, mg and µg to one decimal. */
 export function roundFor(unit, value) {
   return unit === 'kcal' || unit === 'g' ? roundHalfUp(value) : roundHalfUp(value * 10) / 10;

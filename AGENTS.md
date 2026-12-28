@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 **Port:** 80 (nginx container) | **Stack:** JavaScript (ES modules), esbuild, libsodium (WebAssembly), nginx | **Image:** `ghcr.io/pocket-nutrition/vault-web`
 
@@ -11,7 +11,7 @@ Read-only web viewer for a Pocket Nutrition vault (`me.pocketnutrition.org`). St
   nothing the person typed or decrypted is logged.
 - Protocol: `docs/PROTOCOL.md` in [vault](https://github.com/pocket-nutrition/vault). Crypto in `src/crypto.js` is
   checked against the shared `test/test-vectors.json` (same file as the iOS app and the server).
-- The `meal` record format is `MealRecordPayload` v1/v2 from the iOS app (`Sources/PocketNutritionCore/MealRecord.swift`
+- The `meal` record format is `MealRecordPayload` v1 to v3 from the iOS app (`Sources/PocketNutritionCore/MealRecord.swift`
   in [ios](https://github.com/pocket-nutrition/ios)). Readers ignore unknown fields and skip anything they cannot open
   or parse; never show half-trusted data.
 - Daily targets: `profile`, `targets` and `weight-*` records are read in `src/targetRecords.js`, never written. The
@@ -21,8 +21,16 @@ Read-only web viewer for a Pocket Nutrition vault (`me.pocketnutrition.org`). St
   [contracts](https://github.com/pocket-nutrition/contracts) when the contract moves; a test compares them when a
   sibling `contracts` checkout exists). Rounding is half-up (`roundHalfUp`), and rings are never red.
 - Build the DOM with `textContent` only (see `h()` in `src/dom.js`); the CSP in `nginx.conf` forbids inline
-  script and style, and any host but the official vault and API (`test/referenceIntakes.test.js` pins it).
-  Changing either needs a reason.
+  script and style, any host but the vault and API, and any form but the one to the Food Dataset
+  (`test/addresses.test.js` pins it). Changing either needs a reason.
+- Vault, API and Food Dataset addresses: the official ones are built in. `VAULT_URL` / `API_URL` / `DATASET_URL` set
+  on the container are validated and written into `app.js` and the CSP at start by `docker/configure-addresses.sh`;
+  unset, nothing is rewritten. Never read an address from the page URL or anything a visitor controls (passphrase
+  phishing).
+- Food Dataset sign-in (`src/datasetSignIn.js`): `#dataset-signin=<state>` is the only thing read from the page URL,
+  and it is only handed back. What leaves is a contributor token, never the owner key; the address it goes to is
+  `DATASET_URL`. The demo account cannot sign in.
+- Only `meal` records are shown; `capture` records (photo or voice captures) are skipped, unopened.
 - Read-only on purpose: writing meals from a browser needs conflict handling the app owns.
 
 ## Commands

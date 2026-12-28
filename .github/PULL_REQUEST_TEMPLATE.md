@@ -11,4 +11,4 @@
 - [ ] The change is focused: one concern per pull request
 - [ ] Tests cover the new behaviour, or this PR explains why they don't
 - [ ] Documentation is updated where behaviour changed
-- [ ] The invariants in `CLAUDE.md` still hold: nothing readable is stored or sent anywhere new (no browser storage, no new network destination, no change to the CSP in `nginx.conf`), or this PR explains why
+- [ ] The invariants in `AGENTS.md` still hold: nothing readable is stored or sent anywhere new (no browser storage, no new network destination, no change to the CSP in `nginx.conf`), or this PR explains why

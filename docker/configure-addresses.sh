@@ -1,14 +1,15 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Runs once at container start, from nginx's /docker-entrypoint.d/. Points the page at the vault and the API
-# named by VAULT_URL and API_URL: in the script it serves (app.js) and in the CSP's connect-src (nginx conf).
+# Runs once at container start, from nginx's /docker-entrypoint.d/. Points the page at the vault, the API and
+# the Food Dataset named by VAULT_URL, API_URL and DATASET_URL: in the script it serves (app.js) and in the CSP's
+# connect-src and form-action (nginx conf).
 # Unset or empty, they are the official addresses and nothing is written, so the official image serves
 # exactly the files and headers it was built with.
 #
 # Only whoever runs the container sets these, through its environment. Nothing a visitor sends (page URL,
 # query, header) can change them: a link must never be able to point this page at another vault and collect
-# a passphrase there.
+# a passphrase there, or at another dataset and collect a sign-in token.
 #
 # Usage: configure-addresses.sh [pristine dir] [served dir] [nginx conf]   (defaults: the image's paths)
 
@@ -16,8 +17,10 @@ set -eu
 
 OFFICIAL_VAULT='https://vault.pocketnutrition.org'
 OFFICIAL_API='https://api.pocketnutrition.org'
-# The connect-src the image is built with (nginx.conf); test/addresses.test.js keeps the two in step.
+OFFICIAL_DATASET='https://community.pocketnutrition.org'
+# The connect-src and form-action the image is built with (nginx.conf); test/addresses.test.js keeps them in step.
 OFFICIAL_CONNECT_SRC="connect-src 'self' $OFFICIAL_VAULT $OFFICIAL_API;"
+OFFICIAL_FORM_ACTION="form-action $OFFICIAL_DATASET;"
 
 PRISTINE_DIR=${1:-/usr/share/vault-web}
 SERVED_DIR=${2:-/usr/share/nginx/html}
@@ -74,9 +77,11 @@ check_url VAULT_URL "${VAULT_URL:-$OFFICIAL_VAULT}"
 vault=$CHECKED
 check_url API_URL "${API_URL:-$OFFICIAL_API}"
 api=$CHECKED
+check_url DATASET_URL "${DATASET_URL:-$OFFICIAL_DATASET}"
+dataset=$CHECKED
 
-if [ "$vault" = "$OFFICIAL_VAULT" ] && [ "$api" = "$OFFICIAL_API" ]; then
-  echo "vault-web: official vault and API"
+if [ "$vault" = "$OFFICIAL_VAULT" ] && [ "$api" = "$OFFICIAL_API" ] && [ "$dataset" = "$OFFICIAL_DATASET" ]; then
+  echo "vault-web: official vault, API and Food Dataset"
   exit 0
 fi
 
@@ -85,16 +90,21 @@ if [ "$(origin "$api")" != "$(origin "$vault")" ]; then
   connect_src="$connect_src $(origin "$api")"
 fi
 connect_src="$connect_src;"
+form_action="form-action $(origin "$dataset");"
 
 # Always from the pristine copies, so a restarted container is configured again from the same start.
 require "$PRISTINE_DIR/app.js" "\"$OFFICIAL_VAULT\""
 require "$PRISTINE_DIR/app.js" "\"$OFFICIAL_API\""
+require "$PRISTINE_DIR/app.js" "\"$OFFICIAL_DATASET\""
 require "$PRISTINE_DIR/default.conf" "$OFFICIAL_CONNECT_SRC"
+require "$PRISTINE_DIR/default.conf" "$OFFICIAL_FORM_ACTION"
 
 sed -e "s|\"$(escape "$OFFICIAL_VAULT")\"|\"$vault\"|g" \
     -e "s|\"$(escape "$OFFICIAL_API")\"|\"$api\"|g" \
+    -e "s|\"$(escape "$OFFICIAL_DATASET")\"|\"$dataset\"|g" \
     "$PRISTINE_DIR/app.js" > "$SERVED_DIR/app.js"
 sed -e "s|$(escape "$OFFICIAL_CONNECT_SRC")|$connect_src|" \
+    -e "s|$(escape "$OFFICIAL_FORM_ACTION")|$form_action|" \
     "$PRISTINE_DIR/default.conf" > "$CONF_FILE"
 
-echo "vault-web: vault $vault, API $api"
+echo "vault-web: vault $vault, API $api, Food Dataset $dataset"
