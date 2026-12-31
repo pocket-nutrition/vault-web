@@ -1,0 +1,216 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/*
+ * Pocket Nutrition · design tokens. The one place where a value of the charter is written.
+ *
+ * Two layers, read in this order:
+ *
+ *   1. Palette   raw values, named for what they look like (--mist, --peach, --leaf-deep).
+ *   2. Roles     what a value is used for (--page, --card, --action), each pointing at the palette.
+ *
+ * A stylesheet that uses this file (pocket-nutrition.css here, and the stylesheets of the website, the
+ * Food Dataset and the web journal) reads ROLES ONLY. It never writes a colour, a shadow or a font itself,
+ * and it never reads a palette name. So:
+ *
+ *   - to change a colour everywhere, change its palette value;
+ *   - to change what a surface uses (say, another ground under the cards), repoint its role;
+ *   - nothing else moves.
+ *
+ * Each site ships a copy of this file, refreshed by its own sync script and checked in its tests: a
+ * copy is never edited by hand. The apps do not read this file: pocket-nutrition-contracts mirrors the
+ * palette in tokens/tokens.json and holds the app themes in tokens/themes.json.
+ */
+
+/* ---------------------------------------------------------------- 1. Palette */
+:root {
+  /* Greens and ink */
+  --leaf: #3e7a4e;
+  --leaf-deep: #1f3d29;
+  --ink: #1e2b22;
+  --ink-soft: #4a5a4e;
+  --sage: #c9d9ce;               /* soft text on leaf-deep */
+
+  /* Whites and greys */
+  --white: #ffffff;
+  --mist: #eef1ef;               /* neutral light grey, a hint of green */
+  --mint: #e9f3ec;
+
+  /* Carrot and its family */
+  --carrot: #e07a2f;
+  --carrot-deep: #a9521a;        /* carrot dark enough for text on white */
+  --carrot-soft: #f7e3cf;
+  --peach: #fbdcc0;
+
+  /* The look before 2026-12-30. Kept for the apps' Cream theme (contracts mirrors them); no web role
+     points at them. */
+  --paper: #faf7f0;
+  --cream: #f1ead9;
+
+  /* Status hues, their tint, and the text that reads on that tint (at least 5.5:1) */
+  --green-soft: #dcebe0;
+  --amber: #c9862e;
+  --amber-soft: #f6e8cf;
+  --amber-ink: #7a5116;
+  --red: #b0402f;
+  --red-soft: #f4ddd7;
+  --red-ink: #7c2c1f;
+
+  /* Extended hues (badges: food groups, data sources) */
+  --sea: #3d6a7a;
+  --sea-soft: #dde9ec;
+  --sea-ink: #274b58;
+  --gold: #b08a2e;
+  --gold-soft: #f2e9d0;
+  --gold-ink: #6e5518;
+  --plum: #7a4a66;
+  --plum-soft: #ecdfe7;
+  --plum-ink: #55304a;
+
+  /* Cooking states: tint and text per method, the palette of the apps
+     (contracts tokens/cooking-palette.json, soft and onSoft). */
+  --raw-soft: #dbecde;
+  --raw-ink: #275433;
+  --boiled-soft: #d5ebf4;
+  --boiled-ink: #015166;
+  --steamed-soft: #d5edea;
+  --steamed-ink: #005650;
+  --grilled-soft: #f6e3d7;
+  --grilled-ink: #683c1f;
+  --roasted-soft: #efe6d4;
+  --roasted-ink: #5b450f;
+  --fried-soft: #f7e1da;
+  --fried-ink: #6b3a2a;
+
+  /* Night sky of the home page */
+  --night-sage: #d6e4d9;
+  --night-amber: #f2a04e;
+
+  /* Font stacks: the platform's own faces, no webfont */
+  --stack-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --stack-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --stack-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* ---------------------------------------------------------------- 2. Roles */
+:root {
+  /* Grounds. A page is white (website, docs); a screen that lists things is grey under white cards
+     (Food Dataset, web journal, the apps). Mint and peach are for small pieces only: mint is never a
+     ground under running text, peach is never the ground of a page. */
+  --page: var(--white);
+  --ground: var(--mist);
+  --ground-deep: var(--ink);           /* under the dark bars: what shows when a page is pulled past its end */
+  --card: var(--white);
+  --tint: var(--mint);                 /* pills, icon discs, a notice on a white page */
+  --highlight: var(--peach);           /* behind a few words of a title */
+
+  /* Text and rules */
+  --text: var(--ink);
+  --text-soft: var(--ink-soft);
+  --emphasis: var(--leaf);             /* words that stand out: a kicker, the italic word of a title */
+  --link: var(--leaf-deep);
+  --line: rgba(30, 43, 34, 0.14);
+  --line-strong: rgba(30, 43, 34, 0.28);
+
+  /* Actions: deep green everywhere. Carrot is never the fill of a button. */
+  --action: var(--leaf-deep);
+  --on-action: var(--white);
+  --action-hover: var(--leaf);
+  --accent: var(--carrot);             /* small touches: a marker, a rule, the focus ring */
+  --accent-text: var(--carrot-deep);   /* carrot as text */
+  --accent-soft: var(--carrot-soft);
+
+  /* A deep green surface (header band, the block that carries a total, a final call). A button on it
+     is white with deep green text. */
+  --band: var(--leaf-deep);
+  --on-band: var(--white);
+  --on-band-soft: var(--sage);
+
+  /* Status */
+  --ok: var(--leaf);
+  --ok-soft: var(--green-soft);
+  --on-ok: var(--leaf-deep);
+  --warn: var(--amber);
+  --warn-soft: var(--amber-soft);
+  --on-warn: var(--amber-ink);
+  --bad: var(--red);
+  --bad-soft: var(--red-soft);
+  --on-bad: var(--red-ink);
+
+  /* Badge hues of the Food Dataset (food groups, data sources): a tint and the text that reads on it;
+     sea also has a full fill, for the one source badge drawn solid. */
+  --tint-sea: var(--sea-soft);
+  --on-sea: var(--sea-ink);
+  --fill-sea: var(--sea);
+  --on-fill-sea: var(--white);
+  --tint-gold: var(--gold-soft);
+  --on-gold: var(--gold-ink);
+  --tint-plum: var(--plum-soft);
+  --on-plum: var(--plum-ink);
+
+  /* Cooking states. "cooked" is the usual method of a food, when the page does not say which. */
+  --cook-raw: var(--raw-soft);
+  --on-cook-raw: var(--raw-ink);
+  --cook-boiled: var(--boiled-soft);
+  --on-cook-boiled: var(--boiled-ink);
+  --cook-steamed: var(--steamed-soft);
+  --on-cook-steamed: var(--steamed-ink);
+  --cook-grilled: var(--grilled-soft);
+  --on-cook-grilled: var(--grilled-ink);
+  --cook-roasted: var(--roasted-soft);
+  --on-cook-roasted: var(--roasted-ink);
+  --cook-fried: var(--fried-soft);
+  --on-cook-fried: var(--fried-ink);
+  --cook-cooked: var(--peach);
+  --on-cook-cooked: var(--grilled-ink);
+
+  /* Washes: tints of leaf for hover rows and the input focus glow; veil and scrim behind dialogs. */
+  --wash: rgba(62, 122, 78, 0.05);
+  --wash-strong: rgba(62, 122, 78, 0.08);
+  --glow: rgba(62, 122, 78, 0.18);
+  --veil: rgba(255, 255, 255, 0.9);
+  --scrim: rgba(30, 43, 34, 0.45);
+
+  /* Focus: the accent ring, backed by an ink band. Carrot alone is under the 3:1 a focus indicator
+     needs on white; the ink band beside it carries the contrast on any ground. */
+  --focus-ring: var(--carrot);
+  --focus-band: var(--ink);
+
+  /* Type */
+  --font-display: var(--stack-serif);
+  --font-body: var(--stack-sans);
+  --font-mono: var(--stack-mono);
+
+  /* Shape */
+  --radius: 18px;
+  --radius-tile: 24px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --radius-pill: 999px;
+
+  /* Relief. A card is lifted by a shadow, not outlined. */
+  --relief: 0 3px 10px rgba(31, 61, 41, 0.15);                /* a card at rest on the grey ground */
+  --relief-float: 0 14px 30px -22px rgba(31, 61, 41, 0.35);   /* a card on a white page */
+  --shadow-button: 0 6px 16px rgba(31, 61, 41, 0.28);
+  --shadow-dialog: 0 24px 60px -12px rgba(31, 61, 41, 0.4);
+
+  /* Space, on a 4 px grid */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  --s9: 112px;
+  --section-pad: clamp(4rem, 8vw, 7.5rem);
+  --card-pad: 1.5rem;
+
+  /* Page width and side gutter: the bars, the body and the footer of a page share them. */
+  --site-max: 72rem;
+  --site-gutter: clamp(1.5rem, 5vw, 4rem);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-card: 180ms;
+}

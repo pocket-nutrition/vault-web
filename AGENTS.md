@@ -23,6 +23,15 @@ Read-only web viewer for a Pocket Nutrition vault (`me.pocketnutrition.org`). St
 - Build the DOM with `textContent` only (see `h()` in `src/dom.js`); the CSP in `nginx.conf` forbids inline
   script and style, any host but the vault and API, and any form but the one to the Food Dataset
   (`test/addresses.test.js` pins it). Changing either needs a reason.
+- Look: this page writes no colour, shadow or font. `public/vendor/` holds copies of the design system's
+  `tokens.css` (palette, then roles) and `blocks.css` (the `pn-*` blocks every site shares) and of the website's
+  `site-nav.css` and `site-footer.css`; `node scripts/sync-design.mjs` refreshes them from the clones next to this
+  repository (or `PN_DESIGN_DIR` / `PN_WEBSITE_DIR`) and writes `SOURCES.json`. Never edit a copy
+  (`test/vendoredCss.test.js`). `public/style.css` and the scripts read roles only, never a palette name or a
+  literal (`test/designTokens.test.js`); a value with no role is asked of the design system, not written here.
+  Put the `pn-*` classes on the markup rather than restyling a notice, a title, a filter or a value.
+- An address that leads nowhere gets `404.html`, built by `scripts/not-found-page.mjs` from `index.html`'s bars
+  and footer around the shared error block; it runs no script.
 - Vault, API and Food Dataset addresses: the official ones are built in. `VAULT_URL` / `API_URL` / `DATASET_URL` set
   on the container are validated and written into `app.js` and the CSP at start by `docker/configure-addresses.sh`;
   unset, nothing is rewritten. Never read an address from the page URL or anything a visitor controls (passphrase

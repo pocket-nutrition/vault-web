@@ -20,7 +20,7 @@ Or set up manually:
 ```bash
 npm ci                           # installs exactly what package-lock.json pins
 npm test
-npm run build                    # writes dist/: one script, one stylesheet, one page
+npm run build                    # writes dist/: one script, the stylesheets, the page and its 404
 ```
 
 Use `npm install` only when you change a dependency, and commit the updated `package-lock.json` with it.
@@ -54,6 +54,9 @@ are skipped without it (the Docker build has no siblings, so it skips them too):
 | `test/targetRecords.test.js`, `test/dayTargets.test.js` | The daily-targets records and the view model |
 | `test/vectors.test.js` | The shared daily-targets vector suites, run against `src/targets/` |
 | `test/integration.test.js` | A real vault server read back through this viewer's code |
+| `test/vendoredCss.test.js` | The shared stylesheets in `public/vendor/` are the copies `scripts/sync-design.mjs` wrote |
+| `test/designTokens.test.js` | No colour, shadow or font literal and no palette name outside those copies |
+| `test/notFoundPage.test.js` | The page for an address that leads nowhere: no script, the same bars and footer |
 
 There is no linter, formatter or code coverage gate in this repository: keep changes consistent with the
 surrounding style (ES modules, no framework, 2 spaces, semicolons, single quotes, English identifiers and
@@ -119,6 +122,9 @@ short:
 - `test/vectors/` is a copy from [contracts](https://github.com/pocket-nutrition/contracts) and
   `test/test-vectors.json` is the vault protocol's known answers, shared with the vault and the apps. Do not edit
   either here: change the source repository, then refresh the copy (and `test/vectors/CONTRACTS_VERSION`).
+- `public/vendor/` holds copies of the design system's tokens and shared blocks and of the website's bars and
+  footer. Do not edit them: change the source, then run `node scripts/sync-design.mjs`. `public/style.css` reads
+  the roles of `vendor/tokens.css` only; it never writes a colour, a shadow or a font.
 
 User-facing strings are in `src/i18n.js` and `src/targetStrings.js`, in English and French: add both. Every
 JavaScript file starts with `// SPDX-License-Identifier: AGPL-3.0-or-later`, and the stylesheet with

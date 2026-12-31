@@ -51,7 +51,7 @@ git clone https://github.com/pocket-nutrition/vault-web.git
 cd vault-web
 ./setup.sh          # checks Node and npm, then runs npm ci
 npm test            # unit tests, plus an integration test when ../vault is there (see Testing)
-npm run build       # dist/: one script, one stylesheet, one page, the third-party licences
+npm run build       # dist/: one script, the stylesheets, the page and its 404, the third-party licences
 ```
 
 Hosted as an nginx container (`Dockerfile`, `nginx.conf`: strict CSP, the only allowed network destinations

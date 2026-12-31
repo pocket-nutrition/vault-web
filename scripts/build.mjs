@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { build } from 'esbuild';
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { notFoundPage } from './not-found-page.mjs';
 import { bundledPackages, licenceText } from './third-party-licences.mjs';
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist', { recursive: true });
 cpSync('public', 'dist', { recursive: true });
+writeFileSync('dist/404.html', notFoundPage(readFileSync('public/index.html', 'utf8')));
 
 // One classic script: libsodium's WebAssembly is embedded in its own module, so nothing else is fetched
 // and the page needs no third-party host at all.

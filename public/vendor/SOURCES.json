@@ -1,0 +1,26 @@
+{
+  "tokens.css": {
+    "repository": "pocket-nutrition-design",
+    "path": "foundations/tokens.css",
+    "commit": "4be8f14b10738c74e68ee1afe9c8021f796de299",
+    "sha256": "47e21a008be3f181c09dd5993cc694e33cc25579dc34583485ef743be0f95661"
+  },
+  "blocks.css": {
+    "repository": "pocket-nutrition-design",
+    "path": "foundations/blocks.css",
+    "commit": "29016823bdf7b738ea3d3228de09204815283eb0",
+    "sha256": "9c6e3e3f5cb5dbc4e0971e9fc815681150b5f4d9784d171bf7be4ff739b1ad77"
+  },
+  "site-nav.css": {
+    "repository": "pocket-nutrition-website",
+    "path": "src/components/site-nav/site-nav.css",
+    "commit": "adabd1634ab68106f1d282599d14001ebe715b65",
+    "sha256": "2092223d7461ccfed79167eb3ea98589cdde8019c4a3ff7ed8e0c46b11846476"
+  },
+  "site-footer.css": {
+    "repository": "pocket-nutrition-website",
+    "path": "src/components/site-footer/site-footer.css",
+    "commit": "adabd1634ab68106f1d282599d14001ebe715b65",
+    "sha256": "75ba12ca17d04d56cdc7a9c574bf7dd9a6535a6047a8902ad893d8e7301a77e2"
+  }
+}

@@ -41,6 +41,10 @@ let idleTimer = null;
 /** Draws the current view again, for a language change; set by each view. */
 let redraw = () => {};
 
+// The shared notice block of the design system (public/vendor/blocks.css): plain, and "it failed".
+const NOTICE = 'pn-notice';
+const NOTICE_BAD = 'pn-notice pn-notice-bad';
+
 function render(...nodes) {
   app.replaceChildren(...nodes.filter((node) => node != null));
 }
@@ -107,20 +111,20 @@ function loginView(message = null, isError = true, typed = '') {
   const username = h('input', { id: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, value: typed || null });
   const passphrase = h('input', { id: 'passphrase', type: 'password', autocomplete: 'current-password', required: true });
   const button = h('button', { type: 'submit' }, datasetState ? t.signInButton : t.login);
-  const status = h('p', { class: message && isError ? 'notice error' : 'notice', hidden: !message, role: 'alert' }, message);
+  const status = h('p', { class: message && isError ? NOTICE_BAD : NOTICE, hidden: !message, role: 'alert' }, message);
 
   const form = h('form', {
     onsubmit: async (event) => {
       event.preventDefault();
       if (!username.value.trim() || !passphrase.value) {
         status.hidden = false;
-        status.className = 'notice error';
+        status.className = NOTICE_BAD;
         status.textContent = t.errUsername;
         return;
       }
       button.disabled = true;
       status.hidden = false;
-      status.className = 'notice';
+      status.className = NOTICE;
       status.textContent = t.working;
       // Let the message paint: key derivation is slow and runs on this thread.
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -147,8 +151,8 @@ function loginView(message = null, isError = true, typed = '') {
   // A message was written in the old language: a redraw drops it, and keeps the username typed so far.
   redraw = () => loginView(null, true, username.value);
   render(
-    h('h1', {}, loginHeading()),
-    h('p', { class: 'soft' }, datasetState ? t.signInIntro : t.intro),
+    h('h1', { class: 'pn-title' }, loginHeading()),
+    h('p', { class: 'pn-lead' }, datasetState ? t.signInIntro : t.intro),
     datasetState ? h('p', {}, h('a', { href: DATASET_URL }, t.signInBack)) : null,
     h('div', { class: 'login' },
       h('div', { class: 'card' }, form),
@@ -206,7 +210,7 @@ const proceed = (pending, reply) => (datasetState ? returnToDataset(pending, rep
 async function returnToDataset({ credentials }, reply) {
   // Nothing is decrypted here, so the key that could do it goes first.
   sodium.memzero(credentials.wrapKey);
-  redraw = () => render(h('h1', {}, t.signInHeading), h('p', { class: 'notice' }, t.signInReturning));
+  redraw = () => render(h('h1', { class: 'pn-title' }, t.signInHeading), h('p', { class: NOTICE }, t.signInReturning));
   redraw();
   const token = await contributorToken(vault, reply.api_key, DATASET_URL);
   const form = returnForm(h, DATASET_URL, { token, state: datasetState });
@@ -223,7 +227,7 @@ function twoFactorView(pending, message = null) {
   const code = h('input', { id: 'code', autocomplete: 'one-time-code', inputmode: 'numeric', autocapitalize: 'none', spellcheck: 'false', required: true });
   const label = h('label', {}, t.twoFactorCode, code);
   const button = h('button', { type: 'submit' }, datasetState ? t.signInButton : t.login);
-  const status = h('p', { class: 'notice error', hidden: !message, role: 'alert' }, message);
+  const status = h('p', { class: NOTICE_BAD, hidden: !message, role: 'alert' }, message);
   const toggle = h('button', { type: 'button', class: 'quiet' }, t.useRecoveryCode);
   toggle.onclick = () => {
     useRecovery = !useRecovery;
@@ -271,12 +275,12 @@ function twoFactorView(pending, message = null) {
     h('div', { class: 'actions' }, toggle, cancel));
 
   redraw = () => twoFactorView(pending);
-  render(h('h1', {}, loginHeading()), h('div', { class: 'card' }, form));
+  render(h('h1', { class: 'pn-title' }, loginHeading()), h('div', { class: 'card' }, form));
   code.focus();
 }
 
 async function unlock({ crypto, kdf, credentials }, reply) {
-  redraw = () => render(h('h1', {}, t.loginHeading), h('p', { class: 'notice' }, t.loading));
+  redraw = () => render(h('h1', { class: 'pn-title' }, t.loginHeading), h('p', { class: NOTICE }, t.loading));
   redraw();
   try {
     const { userKey, kdf: stored } = crypto.unwrapUserKey(reply.keyring.blob, credentials.wrapKey);
@@ -386,9 +390,9 @@ function journalView() {
   redraw = journalView;
   const { journal, tab, targets } = session;
   const tabButton = (id, label) =>
-    h('button', { 'aria-current': tab === id ? 'page' : false, onclick: () => navigate({ view: 'tab', tab: id }) }, label);
+    h('button', { class: 'pn-filter', 'aria-current': tab === id ? 'page' : false, onclick: () => navigate({ view: 'tab', tab: id }) }, label);
   const header = h('header', { class: 'bar' },
-    h('h1', {}, t.journalHeading),
+    h('h1', { class: 'pn-title' }, t.journalHeading),
     h('div', { class: 'actions' },
       h('button', { class: 'quiet', onclick: () => download(toCsv(journal.meals)) }, t.export),
       h('button', { class: 'quiet', onclick: () => logout() }, t.logout)));
@@ -403,7 +407,7 @@ function journalView() {
   render(
     demoBanner(),
     header,
-    h('p', { class: 'soft' }, t.readOnly, session.journals ? null : ` ${t.webDevice}`),
+    h('p', { class: 'pn-lead' }, t.readOnly, session.journals ? null : ` ${t.webDevice}`),
     h('nav', { class: 'tabs' },
       tabButton('journal', `${t.journal} (${journal.meals.length})`),
       targets ? tabButton('targets', tt.tab) : null),
@@ -412,7 +416,7 @@ function journalView() {
 
 /** On every view of the demo, so fictional numbers are never taken for someone's journal. */
 function demoBanner() {
-  return session?.journals ? h('p', { class: 'notice demo-banner', role: 'note' }, t.demoBanner) : null;
+  return session?.journals ? h('p', { class: `${NOTICE} demo-banner`, role: 'note' }, t.demoBanner) : null;
 }
 
 /** A meal as the apps list it: its foods on one line, then the energy and the three macros. */
@@ -431,7 +435,7 @@ function mealRow(meal) {
 
 /** Each day is one card, like a section of the apps' journal: its rings, then its meals by slot. */
 function mealsSection(meals) {
-  if (!meals.length) return h('p', { class: 'notice' }, t.emptyJournal);
+  if (!meals.length) return h('p', { class: NOTICE }, t.emptyJournal);
   const targets = session.targets;
   return h('section', { class: 'days' }, groupByDay(meals).map((day) => h('section', { class: 'day' },
     h('h2', { class: 'day-head' },

@@ -1,0 +1,361 @@
+/*
+ * Shared header. Every Pocket Nutrition page opens with two bars:
+ *  - .group-bar: the dark strip listing the group's sites, identical on every site;
+ *  - .site-nav: the light, sticky bar of the current site (wordmark, the site's own links).
+ * The documentation draws .group-bar above the theme navbar, which src/css/custom.css styles like
+ * .site-nav. The Food Dataset and the web journal ship a copy of this file: change it here only.
+ *
+ * Every value comes from the design system's tokens (pocket-nutrition-design,
+ * foundations/tokens.css), which a site loads before this file. Roles only: no colour, shadow or
+ * font is written here, and no palette name is read.
+ *
+ * Rules carry two classes so page-level element styles (Infima's a and ul, `.pn-privacy a`) never
+ * win over them.
+ */
+
+/*
+ * ---------- Bar roles ----------
+ * What the bars need and the design system has no role for, as expressions of its roles. They are
+ * set on the bars themselves, so the file works alone on any site that loads the tokens.
+ */
+.group-bar {
+  /* The dark strip: the deep ground, with the light text of a band. */
+  --bar-ground: var(--ground-deep);
+  --bar-text: color-mix(in srgb, var(--on-band) 72%, transparent);
+  --bar-text-strong: var(--on-band);
+}
+.site-nav {
+  /* The page shows through the sticky bar, blurred. */
+  --bar-veil: color-mix(in srgb, var(--page) 94%, transparent);
+  --bar-menu-shade: 0 24px 32px -28px color-mix(in srgb, var(--band) 50%, transparent);
+}
+
+/* ---------- Wordmark ---------- */
+.pn-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pn-wordmark:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+.pn-wordmark .pn-wordmark-symbol {
+  align-self: center;
+  width: auto;
+  height: 1.5em;
+  margin-right: 0.45em;
+}
+.pn-wordmark .pn-wordmark-tile {
+  align-self: center;
+  /* An even number of whole pixels, nudged by whole pixels: on a fractional pixel the tile loses its
+     last row and the end of its rounded corners. The first value is for browsers without round(). */
+  width: 1.6em;
+  width: round(1.6em, 2px);
+  height: 1.6em;
+  height: round(1.6em, 2px);
+  margin-right: 0.45em;
+  /* The line box centres on the descenders too; this centres the tile on the lowercase letters. */
+  transform: translateY(-0.12em);
+  transform: translateY(round(-0.12em, 1px));
+}
+.pn-wordmark .pn-wordmark-mark {
+  color: var(--accent);
+}
+.pn-wordmark .pn-wordmark-suffix {
+  margin-left: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+/* ---------- Group bar ---------- */
+.group-bar {
+  background: var(--bar-ground);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  line-height: 1;
+}
+.group-bar .group-bar-inner {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: var(--site-max);
+  height: 2.25rem;
+  margin: 0 auto;
+  padding: 0 var(--site-gutter);
+}
+.group-bar .group-bar-sites {
+  display: flex;
+  gap: 1.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group-bar .group-bar-sites > li {
+  display: flex;
+  margin: 0;
+}
+.group-bar .group-bar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 500;
+  color: var(--bar-text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-fast);
+}
+.group-bar .group-bar-link:hover {
+  color: var(--bar-text-strong);
+  text-decoration: none;
+}
+.group-bar .group-bar-link[aria-current] {
+  font-weight: 600;
+  color: var(--bar-text-strong);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.group-bar .group-bar-star {
+  width: 0.8rem;
+  height: 0.8rem;
+  fill: var(--accent);
+}
+.group-bar .group-bar-external {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Site bar ---------- */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--line);
+  background: var(--bar-veil);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-body);
+  line-height: 1.2;
+}
+.site-nav .site-nav-inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: var(--site-max);
+  height: 3.75rem;
+  margin: 0 auto;
+  padding: 0 var(--site-gutter);
+}
+.site-nav .site-nav-links {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 1.5rem;
+}
+/* Full bar height, so the current page's underline sits on the bar's bottom edge. */
+.site-nav .site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  text-decoration: none;
+  transition: color var(--duration-fast);
+}
+.site-nav .site-nav-link:hover {
+  color: var(--link);
+  text-decoration: none;
+}
+.site-nav .site-nav-link[aria-current] {
+  font-weight: 600;
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+/* Side tools: in the bar, with less weight than the site's own sections. */
+.site-nav .site-nav-link.is-secondary {
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+.site-nav .site-nav-divider {
+  width: 1px;
+  height: 1.25rem;
+  background: var(--line);
+}
+.site-nav .site-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--on-action);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: box-shadow var(--duration-fast);
+}
+.site-nav .site-nav-cta:hover {
+  color: var(--on-action);
+  text-decoration: none;
+  box-shadow: var(--shadow-button);
+}
+.site-nav .site-nav-toggle {
+  display: none;
+}
+
+/*
+ * Keyboard focus: the design system's ring, a 3px accent ring backed by a 2px ink band. The accent
+ * alone is under 3:1 on a white page: the ink band carries the contrast there, the accent ring on
+ * the dark group bar.
+ */
+.site-nav a:not(.site-nav-link):focus-visible,
+.site-nav button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 2px var(--focus-band);
+}
+/* Links as tall as their bar would lose a ring drawn outside them (above the page, under the next bar,
+   cut by the group bar's scroll box): theirs sits inside the bar's height, a little wider than the text. */
+.group-bar .group-bar-link,
+.site-nav .site-nav-link {
+  position: relative;
+}
+.group-bar .group-bar-link:focus-visible,
+.site-nav .site-nav-link:focus-visible {
+  outline: none;
+}
+.group-bar .group-bar-link:focus-visible::after,
+.site-nav .site-nav-link:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0.3rem -0.45rem;
+  border: 3px solid var(--focus-ring);
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 2px var(--focus-band);
+  pointer-events: none;
+}
+.site-nav .site-nav-link:focus-visible::after {
+  inset: 0.75rem -0.5rem;
+}
+
+/* ---------- Small screens: the group bar scrolls sideways, the site's links fold into a menu ---------- */
+@media (max-width: 860px) {
+  .group-bar .group-bar-inner {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .group-bar .group-bar-inner::-webkit-scrollbar {
+    display: none;
+  }
+  .group-bar .group-bar-sites {
+    gap: 1rem;
+  }
+
+  .site-nav .site-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .site-nav .site-nav-toggle svg {
+    width: 1.4rem;
+    height: 1.4rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .site-nav .site-nav-links {
+    display: none;
+  }
+  .site-nav .site-nav-links.is-open {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.5rem var(--site-gutter) 1.5rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--page);
+    box-shadow: var(--bar-menu-shade);
+  }
+  .site-nav .site-nav-links.is-open .site-nav-link {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+  .site-nav .site-nav-links.is-open .site-nav-link:focus-visible::after {
+    inset: 0.2rem -0.5rem;
+  }
+  .site-nav .site-nav-links.is-open .site-nav-link[aria-current] {
+    padding-left: 0.85rem;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .site-nav .site-nav-links.is-open .site-nav-divider {
+    width: auto;
+    height: 1px;
+    margin: 0.5rem 0;
+  }
+  .site-nav .site-nav-links.is-open .site-nav-cta {
+    justify-content: center;
+    min-height: 2.75rem;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------- Phones: the site's name goes under the wordmark ---------- */
+/* Side by side, the wordmark and a site name such as FOOD DATASET take about 300px: more than a 320px
+   screen leaves beside the menu button or the language switch. The Docs bar is the theme navbar. */
+@media (max-width: 30rem) {
+  .site-nav .site-nav-inner {
+    gap: 1rem;
+  }
+  .site-nav .pn-wordmark:has(> .pn-wordmark-suffix),
+  .theme-layout-navbar .pn-wordmark.navbar__brand:has(> .pn-wordmark-suffix) {
+    display: inline-grid;
+    grid-template-columns: repeat(4, auto);
+    align-items: baseline;
+  }
+  .site-nav .pn-wordmark:has(> .pn-wordmark-suffix) .pn-wordmark-tile,
+  .theme-layout-navbar .pn-wordmark:has(> .pn-wordmark-suffix) .pn-wordmark-tile {
+    grid-row: 1 / span 2;
+    align-self: center;
+    transform: none;
+  }
+  .site-nav .pn-wordmark .pn-wordmark-suffix,
+  .theme-layout-navbar .pn-wordmark .pn-wordmark-suffix {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    margin: 0.3rem 0 0;
+    line-height: 1;
+  }
+}

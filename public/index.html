@@ -9,9 +9,16 @@
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Shared stylesheets, copied by scripts/sync-design.mjs and never edited here: the design system's tokens and
+       blocks, the website's bars and footer. style.css holds this page's own rules and reads their roles only. -->
+  <link rel="stylesheet" href="vendor/tokens.css">
+  <link rel="stylesheet" href="vendor/blocks.css">
+  <link rel="stylesheet" href="vendor/site-nav.css">
+  <link rel="stylesheet" href="vendor/site-footer.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<!-- pn-on-ground: the grey ground under white cards, as in the apps (vendor/blocks.css). -->
+<body class="pn-on-ground">
   <!-- Shared header, same markup as pocket-nutrition-website (src/components/site-nav) and
        pocket-nutrition-community (app/templates/base.html): the group bar is identical on every
        Pocket Nutrition site, in English. Change all three together. Leaving the page ends the session. -->
@@ -40,7 +47,7 @@
     </div>
   </header>
   <main id="app" aria-live="polite"></main>
-  <noscript><p class="notice">This page needs JavaScript: your vault is decrypted in your browser.</p></noscript>
+  <noscript><p class="pn-notice">This page needs JavaScript: your vault is decrypted in your browser.</p></noscript>
   <!-- Shared footer, same markup as pocket-nutrition-website (src/components/site-footer). -->
   <footer class="site-footer">
     <div class="site-footer-inner">
@@ -48,7 +55,7 @@
         <div>
           <a class="pn-wordmark" href="https://pocketnutrition.org/" aria-label="Pocket Nutrition"><img class="pn-wordmark-symbol" src="symbol-micro-on-dark.svg" alt="" width="33" height="30">pocket<span class="pn-wordmark-mark">·</span>nutrition</a>
           <p class="site-footer-tagline">Open, verifiable nutrition intelligence. Built by a community, owned by everyone.</p>
-          <p class="site-footer-sources">Reference data: <a href="https://ciqual.anses.fr">Ciqual (ANSES)</a>, <a href="https://world.openfoodfacts.org">Open Food Facts</a>, <a href="https://fdc.nal.usda.gov">USDA FoodData Central</a>, <a href="https://www.blsdb.de">BLS (Max Rubner-Institut, CC BY 4.0)</a>, <a href="https://www.foodstandards.gov.au">FSANZ</a> and, through the <a href="https://www.efsa.europa.eu/en/microstrategy/food-composition-data-2026">EFSA EU Food Composition Database</a>, NEVO (RIVM), Matvaretabellen (Norwegian Food Safety Authority), the Swedish Food Agency food database, Frida (DTU), Fineli (THL), ÍSGEM (Matís) and the CREA tables.</p>
+          <p class="site-footer-sources">Reference data: <a href="https://ciqual.anses.fr">Ciqual (ANSES)</a>, <a href="https://world.openfoodfacts.org">Open Food Facts</a>, <a href="https://fdc.nal.usda.gov">USDA FoodData Central</a>, <a href="https://www.blsdb.de">BLS (Max Rubner-Institut, CC BY 4.0)</a>, <a href="https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid">McCance and Widdowson (CoFID)</a>, <a href="https://www.foodstandards.gov.au">FSANZ</a> and, through the <a href="https://www.efsa.europa.eu/en/microstrategy/food-composition-data-2026">EFSA EU Food Composition Database</a>, <a href="https://www.rivm.nl/en/dutch-food-composition-database">NEVO (RIVM)</a>, <a href="https://www.matvaretabellen.no/en/">Matvaretabellen (Norwegian Food Safety Authority)</a>, the <a href="https://www.livsmedelsverket.se/en/about-us/open-data/food-composition-data/">Swedish Food Agency food database</a>, <a href="https://frida.fooddata.dk">Frida (DTU)</a>, <a href="https://fineli.fi/fineli/en/index">Fineli (THL)</a>, <a href="https://matis.is/naeringargildi-matvaela-isgem/">ÍSGEM (Matís)</a> and the <a href="https://www.alimentinutrizione.it">CREA tables</a>.</p>
         </div>
         <div>
           <p class="site-footer-heading">Website</p>

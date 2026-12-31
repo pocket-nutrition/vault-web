@@ -1,0 +1,242 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/*
+ * Pocket Nutrition · shared blocks. The pieces every site draws the same way, each written once.
+ *
+ * Safe to load in any site: every selector is a class that starts with pn-, there is no element
+ * selector, no :root and no !important, so nothing here reaches markup that did not ask for it.
+ * Values come from the roles of tokens.css, which must be loaded first. A site ships a copy of this
+ * file, refreshed by its sync script; a copy is never edited by hand.
+ *
+ * Blocks and their modifiers
+ *
+ *   Badge          pn-badge                  a state or a result in a word; neutral grey by itself
+ *                    pn-badge-sm             smaller, inside a table line
+ *                    pn-badge-ok | -warn | -bad    a result
+ *                    pn-badge-solid          deep green, white text
+ *                    pn-state-raw | -boiled | -steamed | -grilled | -roasted | -fried | -cooked | -dry
+ *                                            a cooking state, in the cooking palette of the apps
+ *   Notice         pn-notice                 a message inside a page, a rule on its left
+ *                    pn-notice-warn | -bad   careful | it failed
+ *                    pn-notice-link          a link inside a notice
+ *   Page head      pn-kicker, pn-title, pn-lead    small label, title, one sentence
+ *                    pn-head                 optional wrapper that spaces the three
+ *   Filter         pn-filter                 one choice among a few; chosen with aria-pressed="true",
+ *                                            aria-current, or pn-filter-on
+ *                    pn-filter-sm            shorter, for a secondary row
+ *                    pn-filter-count         the figure inside a filter
+ *   Search field   pn-search                 the rounded field: wraps an icon and the input
+ *                    pn-search-icon, pn-search-input
+ *   Bar            pn-bar                    a share of a whole: a rounded track
+ *                    pn-bar-lg               taller
+ *                    pn-bar-seg              one segment; -ok | -warn | -bad | -muted for its colour
+ *   Total          pn-total                  the deep green block that carries a sum
+ *                    pn-total-label, pn-total-value
+ *   Values         pn-value, pn-value-label  a nutrient's amount and its label
+ *   Error page     pn-error                  code on the left, body on the right
+ *                    pn-error-no-code        a refusal: no code, one column
+ *                    pn-error-code, pn-error-body, pn-error-kicker, pn-error-title, pn-error-text,
+ *                    pn-error-mono, pn-error-search, pn-error-actions,
+ *                    pn-error-action + pn-error-action-primary | -ghost
+ *
+ * The two grounds
+ *
+ *   A notice and a search field take the opposite of the ground they sit on: mint and outlined on a
+ *   white page, a white card in relief on the grey ground. That is carried by four custom properties,
+ *   read here with the white-page value as their default:
+ *
+ *     --pn-notice-ground   ground of a plain notice          default var(--tint)
+ *     --pn-notice-relief   its shadow                        default none
+ *     --pn-search-line     outline of the search field       default var(--line)
+ *     --pn-search-relief   its shadow                        default none
+ *
+ *   A site on the grey ground sets them once, by putting the class pn-on-ground on its <body>.
+ */
+
+/* ---------------------------------------------------------------- The grey ground */
+.pn-on-ground {
+  --pn-notice-ground: var(--card);
+  --pn-notice-relief: var(--relief);
+  --pn-search-line: transparent;
+  --pn-search-relief: var(--relief);
+}
+
+/* ---------------------------------------------------------------- Badge
+   One shape for the cooking state of a food, the group or the source of an ingredient, and a result
+   ("3 of 4 within 15%", "100%"). The colour says which. With no colour of its own (a kind of food, a
+   kind of example) a badge is neutral grey. */
+.pn-badge {
+  display: inline-flex; align-items: center; gap: 0.3rem; flex: none;
+  padding: 0.22rem 0.62rem; border-radius: var(--radius-pill);
+  font: 600 0.72rem/1.35 var(--font-body); letter-spacing: 0.01em; white-space: nowrap;
+  background: var(--ground); color: var(--text-soft);
+}
+.pn-badge-sm { font-size: 0.64rem; padding: 0.12rem 0.46rem; }
+.pn-badge-ok { background: var(--ok-soft); color: var(--on-ok); }
+.pn-badge-warn { background: var(--warn-soft); color: var(--on-warn); }
+.pn-badge-bad { background: var(--bad-soft); color: var(--on-bad); }
+.pn-badge-solid { background: var(--band); color: var(--on-band); }
+/* Cooking state: the first letter is a capital everywhere ("Raw", "Boiled"). */
+.pn-state-raw, .pn-state-boiled, .pn-state-steamed, .pn-state-grilled,
+.pn-state-roasted, .pn-state-fried, .pn-state-cooked, .pn-state-dry { text-transform: capitalize; }
+.pn-state-raw { background: var(--cook-raw); color: var(--on-cook-raw); }
+.pn-state-boiled { background: var(--cook-boiled); color: var(--on-cook-boiled); }
+.pn-state-steamed { background: var(--cook-steamed); color: var(--on-cook-steamed); }
+.pn-state-grilled { background: var(--cook-grilled); color: var(--on-cook-grilled); }
+.pn-state-roasted { background: var(--cook-roasted); color: var(--on-cook-roasted); }
+.pn-state-fried { background: var(--cook-fried); color: var(--on-cook-fried); }
+.pn-state-cooked { background: var(--cook-cooked); color: var(--on-cook-cooked); }
+.pn-state-dry { background: var(--ground); color: var(--text-soft); }
+
+/* ---------------------------------------------------------------- Notice
+   A sentence or two the reader must not miss: a demo account, a refusal, a food the model does not
+   know. The rule on the left says the kind (green: for information, carrot: careful, red: it failed).
+   The ground of the plain notice is the opposite of the page's (see "The two grounds"). */
+.pn-notice {
+  margin-left: 0; margin-right: 0;
+  padding: 0.75rem 1rem; border: 0; border-left: 3px solid var(--ok);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--pn-notice-ground, var(--tint)); box-shadow: var(--pn-notice-relief, none);
+  font: 400 0.9rem/1.55 var(--font-body); color: var(--text);
+}
+.pn-notice-warn { border-left-color: var(--accent); background: var(--warn-soft); box-shadow: none; }
+.pn-notice-bad { border-left-color: var(--bad); background: var(--bad-soft); box-shadow: none; color: var(--on-bad); }
+.pn-notice-link { color: var(--link); font-weight: 600; text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; }
+
+/* ---------------------------------------------------------------- Page head
+   What the page is, in three lines at most: a small label in capitals (optional), the title, one
+   sentence. Same sizes and same distances on every page. */
+.pn-kicker {
+  display: block; margin: 0 0 0.7rem;
+  font: 600 0.72rem/1.2 var(--font-body); letter-spacing: 0.18em; text-transform: uppercase; color: var(--emphasis);
+}
+.pn-title {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(2.1rem, 4.4vw, 3rem); line-height: 1.06; letter-spacing: -0.01em;
+  color: var(--text); overflow-wrap: anywhere;
+}
+.pn-lead {
+  margin: 0 0 2rem; max-width: 46rem;
+  font: 400 1.05rem/1.65 var(--font-body); color: var(--text-soft);
+}
+.pn-head { display: grid; gap: 0.7rem; margin: 0 0 2rem; }
+.pn-head > .pn-kicker, .pn-head > .pn-title, .pn-head > .pn-lead { margin: 0; }
+
+/* ---------------------------------------------------------------- Filter
+   A row of pills above a list; the chosen one is deep green with white text. Used for the food groups
+   of the Food Dataset, the kinds of examples, and the tabs and periods of the journal. */
+.pn-filter {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem;
+  padding: 0 1rem; border-radius: var(--radius-pill);
+  font: 600 0.82rem/1.2 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer;
+  background: var(--card); border: 1.5px solid var(--line); color: var(--text-soft); box-shadow: none;
+  transition: background var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
+}
+.pn-filter:hover { border-color: var(--action-hover); color: var(--action); }
+.pn-filter[aria-pressed="true"], .pn-filter[aria-current], .pn-filter-on,
+.pn-filter[aria-pressed="true"]:hover, .pn-filter[aria-current]:hover, .pn-filter-on:hover {
+  background: var(--action); border-color: var(--action); color: var(--on-action);
+}
+.pn-filter:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-band); }
+.pn-filter-sm { min-height: 1.9rem; padding: 0 0.8rem; font-size: 0.76rem; }
+.pn-filter-count { font-size: 0.72rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- Search field
+   The white rounded field of the apps: a magnifier, the text, nothing else. Taller than a filter.
+   <label class="pn-search"><svg class="pn-search-icon">…</svg><input class="pn-search-input"></label> */
+.pn-search {
+  display: flex; align-items: center; gap: 0.65rem; min-width: 0;
+  min-height: 3rem; padding: 0 1.1rem; border-radius: var(--radius-pill);
+  background: var(--card); border: 1.5px solid var(--pn-search-line, var(--line));
+  box-shadow: var(--pn-search-relief, none);
+  font: 400 0.95rem/1.3 var(--font-body); color: var(--text);
+}
+.pn-search:focus-within { border-color: var(--action-hover); box-shadow: 0 0 0 3px var(--glow); }
+.pn-search-icon {
+  flex: none; width: 1rem; height: 1rem; color: var(--text-soft); pointer-events: none;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+}
+.pn-search-input {
+  flex: 1 1 auto; min-width: 0; width: 100%; align-self: stretch;
+  margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: transparent; box-shadow: none;
+  font: inherit; color: inherit; appearance: none; -webkit-appearance: none;
+}
+.pn-search-input::placeholder { color: var(--text-soft); opacity: 1; }
+.pn-search-input::-webkit-search-cancel-button { cursor: pointer; }
+
+/* ---------------------------------------------------------------- Bar
+   A rounded track with one or more segments, a hairline of the track between two. Same height and
+   same track wherever a bar is on its own line (coverage in the Food Dataset, the preview of the
+   Calculator). A small bar inside a table line keeps its own size. A segment takes its share from
+   its width (style="width: 54%"); segments shrink together to leave room for the hairlines. */
+.pn-bar {
+  display: flex; gap: 2px; height: 10px; border-radius: var(--radius-pill); overflow: hidden;
+  background: var(--ground);
+}
+.pn-bar-lg { height: 14px; }
+.pn-bar-seg { display: block; min-width: 0; height: 100%; background: var(--ok); }
+.pn-bar-seg-ok { background: var(--ok); }
+.pn-bar-seg-warn { background: var(--accent); }
+.pn-bar-seg-bad { background: var(--bad); }
+.pn-bar-seg-muted { background: color-mix(in srgb, var(--text-soft) 45%, var(--ground)); }
+
+/* ---------------------------------------------------------------- Total
+   The deep green block of the apps (the per-portion total of a dish): white figures, soft labels. */
+.pn-total {
+  background: var(--band); color: var(--on-band);
+  border: 0; border-radius: var(--radius); box-shadow: none;
+}
+.pn-total-label { color: var(--on-band-soft); }
+.pn-total-value { color: var(--on-band); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- Values
+   A nutrient and its amount, aligned in type only: the label in soft ink, the amount in semibold with
+   figures of equal width. Each page keeps its own layout (list, table, pairs, grid). */
+.pn-value { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.pn-value-label { font-size: 0.9rem; color: var(--text-soft); }
+
+/* ---------------------------------------------------------------- Error page
+   For an address that leads nowhere (404), a failure on our side (500) and a refusal (session ended,
+   not allowed). A large code on the left when the code means something to a visitor (404, 500); none
+   for a refusal (pn-error-no-code). Order in the body: kicker, title, one sentence, an optional
+   search field (the pn-search block inside pn-error-search), one or two actions. */
+.pn-error {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  gap: var(--s5) clamp(2rem, 6vw, 5rem); padding: clamp(2rem, 7vw, 5.5rem) 0;
+}
+.pn-error-no-code { grid-template-columns: minmax(0, 1fr); }
+.pn-error-code {
+  margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 500;
+  font-size: clamp(5.5rem, 17vw, 11rem); line-height: 0.85; letter-spacing: -0.04em;
+  color: var(--emphasis); font-variant-numeric: lining-nums;
+}
+.pn-error-body { display: grid; gap: 0.9rem; max-width: 34rem; }
+.pn-error-kicker {
+  margin: 0; font: 600 0.72rem/1.2 var(--font-body); letter-spacing: 0.18em; text-transform: uppercase; color: var(--emphasis);
+}
+.pn-error-title {
+  margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  line-height: 1.1; letter-spacing: 0; color: var(--text);
+}
+.pn-error-text { margin: 0; font: 400 1rem/1.65 var(--font-body); color: var(--text-soft); }
+.pn-error-mono { font: 0.86em var(--font-mono); }
+.pn-error-search { display: block; margin: 0; text-decoration: none; }
+.pn-error-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding-top: 0.4rem; }
+.pn-error-action {
+  display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; cursor: pointer;
+  font: 600 0.92rem/1.2 var(--font-body); padding: 0.75rem 1.4rem;
+  border-radius: var(--radius-pill); border: 1.5px solid transparent;
+}
+.pn-error-action:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-band); }
+.pn-error-action-primary { background: var(--action); color: var(--on-action); }
+.pn-error-action-primary:hover { box-shadow: var(--shadow-button); }
+.pn-error-action-ghost { border-color: var(--action); color: var(--action); background: transparent; }
+.pn-error-action-ghost:hover { background: var(--wash-strong); }
+@media (max-width: 640px) {
+  .pn-error { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------------------------------------------------------------- Hidden stays hidden
+   The blocks above set a display of their own; the hidden attribute still wins. */
+.pn-badge[hidden], .pn-notice[hidden], .pn-kicker[hidden], .pn-head[hidden], .pn-filter[hidden],
+.pn-search[hidden], .pn-bar[hidden], .pn-bar-seg[hidden], .pn-error[hidden], .pn-error-action[hidden] { display: none; }

@@ -108,7 +108,7 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
   function detailRow(model, day, progress, target) {
     const key = progress.nutrientKey;
     const lines = [];
-    const value = h('span', { class: 'detail-total' }, amount(key, progress.unit, progress.total, false));
+    const value = h('span', { class: 'detail-total pn-value' }, amount(key, progress.unit, progress.total, false));
     if (key === 'sodiumMg' && progress.total !== null) value.append(` (${tt.salt.toLowerCase()} ${amount(key, progress.unit, progress.total)})`);
     if (target && progress.status !== 'no-target') {
       // Unknown is never "0 % · under target": the total above already reads "unknown".
@@ -124,7 +124,7 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
     const top = model.topMeals(day, key);
     if (top.length) lines.push(`${tt.topMeals} ${top.map(({ meal, value: v }) => `${mealLabel(meal)} (${amount(key, progress.unit, v, false)})`).join(' · ')}`);
     return h('li', { class: 'detail-row' },
-      h('div', { class: 'detail-head' }, h('span', {}, tt.nutrients[key]), value),
+      h('div', { class: 'detail-head' }, h('span', { class: 'pn-value-label' }, tt.nutrients[key]), value),
       lines.map((line) => h('p', { class: 'soft' }, line)),
       WEEKLY_KEYS.has(key)
         ? h('button', { class: 'link', onclick: () => navigate({ view: 'tab', tab: 'targets', weekEnd: day }) }, tt.seeWeek)
@@ -141,8 +141,8 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
         h('button', { class: 'quiet', onclick: () => navigate({ view: 'tab', tab: 'targets', explainDay: day }) }, tt.explain)),
       h('h2', {}, h('span', { class: 'day-title' }, formatDay(day))),
       dayRings(model, day, keys, { interactive: false }),
-      targets.status === 'none' ? h('p', { class: 'notice' }, tt.nothingSet) : null,
-      targets.status === 'unsupported' ? h('p', { class: 'notice' }, tt.unsupported) : null,
+      targets.status === 'none' ? h('p', { class: 'pn-notice' }, tt.nothingSet) : null,
+      targets.status === 'unsupported' ? h('p', { class: 'pn-notice' }, tt.unsupported) : null,
       Object.entries(NUTRIENT_GROUPS).map(([group, groupKeys]) => h('section', { class: 'card' },
         h('h3', {}, tt.groups[group]),
         h('ul', { class: 'detail' }, groupKeys.map((key) => detailRow(model, day, progress.get(key), byKey.get(key)))))));
@@ -153,15 +153,15 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
   function notices(state, today) {
     const { settings, reference } = state;
     const out = [h('p', { class: 'soft' }, tt.readOnlyTargets)];
-    if (settings.newer.length) out.push(h('p', { class: 'notice' }, tt.newer(settings.newer.length)));
-    if (settings.malformed.length) out.push(h('p', { class: 'notice' }, tt.malformed(settings.malformed.length)));
-    if (reference.status === 'loading') out.push(h('p', { class: 'notice' }, tt.tableLoading));
+    if (settings.newer.length) out.push(h('p', { class: 'pn-notice' }, tt.newer(settings.newer.length)));
+    if (settings.malformed.length) out.push(h('p', { class: 'pn-notice' }, tt.malformed(settings.malformed.length)));
+    if (reference.status === 'loading') out.push(h('p', { class: 'pn-notice' }, tt.tableLoading));
     if (reference.status === 'error') {
-      out.push(h('p', { class: 'notice' }, tt.tableError, ' ',
+      out.push(h('p', { class: 'pn-notice' }, tt.tableError, ' ',
         h('button', { class: 'link', onclick: () => navigate({ retryReference: true }) }, tt.retry)));
     }
-    if (MEDICAL_PRESETS.has(settings.watchList.preset)) out.push(h('p', { class: 'notice banner' }, tt.medical));
-    if (state.model.targetsFor(today).status === 'unsupported') out.push(h('p', { class: 'notice' }, tt.unsupported));
+    if (MEDICAL_PRESETS.has(settings.watchList.preset)) out.push(h('p', { class: 'pn-notice' }, tt.medical));
+    if (state.model.targetsFor(today).status === 'unsupported') out.push(h('p', { class: 'pn-notice' }, tt.unsupported));
     return out;
   }
 
@@ -181,9 +181,9 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
           h('button', { class: 'quiet small', 'aria-label': tt.next, disabled: state.weekEnd >= state.today, onclick: () => shift(WEEK_DAYS) }, '→'))),
       h('p', { class: 'soft' }, tt.weekIntro),
       summary.daysLogged === 0
-        ? h('p', { class: 'notice' }, tt.noDays)
+        ? h('p', { class: 'pn-notice' }, tt.noDays)
         : h('ul', { class: 'detail' }, summary.rows.map((row) => h('li', { class: 'detail-row' },
-          h('div', { class: 'detail-head' }, h('span', {}, name(row.nutrientKey)), h('span', { class: 'detail-total' }, amount(row.nutrientKey, row.unit, row.averageTotal))),
+          h('div', { class: 'detail-head' }, h('span', { class: 'pn-value-label' }, name(row.nutrientKey)), h('span', { class: 'detail-total pn-value' }, amount(row.nutrientKey, row.unit, row.averageTotal))),
           h('p', { class: 'soft' }, [
             row.averagePercent === null ? null : tt.averagePercent(row.averagePercent),
             tt.weekDays(row.daysKnown, summary.daysLogged),
@@ -222,7 +222,7 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
         h('span', {}, formatDay(values[0].date)),
         values.some((p) => p.min !== null || p.max !== null) ? h('span', {}, `- - ${tt.targetLine}`) : null,
         h('span', {}, formatDay(values[values.length - 1].date))),
-      known.length ? null : h('p', { class: 'notice' }, tt.trendEmpty),
+      known.length ? null : h('p', { class: 'pn-notice' }, tt.trendEmpty),
     ];
   }
 
@@ -239,7 +239,7 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
         h('h3', {}, `${tt.trend} · ${tt.lastDays(state.trendLength)}`),
         select),
       h('nav', { class: 'tabs small' }, TREND_LENGTHS.map((n) => h('button', {
-        'aria-current': n === state.trendLength ? 'page' : false, onclick: () => navigate({ trendLength: n }),
+        class: 'pn-filter pn-filter-sm', 'aria-current': n === state.trendLength ? 'page' : false, onclick: () => navigate({ trendLength: n }),
       }, tt.trendDays(n)))),
       chart(points, state.trendKey, unit));
   }
@@ -266,8 +266,8 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
     if (target.upperLimit !== null) kinds.push(`${tt.kinds.ul} · ${tt.upperLevel(amount(target.nutrientKey, target.unit, target.upperLimit, false))}`);
     return h('li', { class: 'detail-row' },
       // As in the apps' explanation: "Salt  ≤ 5 g · limit".
-      h('div', { class: 'detail-head' }, h('span', {}, name(target.nutrientKey)),
-        h('span', { class: 'detail-total' }, [targetText(target), tt.targetKind[targetKind(target)]].filter(Boolean).join(' · '))),
+      h('div', { class: 'detail-head' }, h('span', { class: 'pn-value-label' }, name(target.nutrientKey)),
+        h('span', { class: 'detail-total pn-value' }, [targetText(target), tt.targetKind[targetKind(target)]].filter(Boolean).join(' · '))),
       kinds.map((kind) => h('p', { class: 'soft' }, kind)),
       target.sources.length
         ? h('p', { class: 'soft sources' }, `${tt.sources}${lang === 'fr' ? ' : ' : ': '}`,
@@ -285,8 +285,8 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
     return h('section', { class: 'card', id: 'explain' },
       h('h3', {}, tt.explain),
       h('p', {}, tt.explainFor(formatDay(day))),
-      targets.status === 'none' ? h('p', { class: 'notice' }, tt.nothingSet) : null,
-      targets.status === 'unsupported' ? h('p', { class: 'notice' }, tt.unsupported) : null,
+      targets.status === 'none' ? h('p', { class: 'pn-notice' }, tt.nothingSet) : null,
+      targets.status === 'unsupported' ? h('p', { class: 'pn-notice' }, tt.unsupported) : null,
       targets.status === 'ok' || targets.status === 'unsupported'
         ? [h('h4', {}, tt.inputs), h('p', { class: 'soft' }, profileInputs(state, targets.profile, day).join(' · '))]
         : null,
@@ -299,7 +299,7 @@ export function createTargetsView({ tt, lang, formatDay, formatTime, navigate })
         [tt.choices.pal(levels), tt.choices.zinc(DEFAULT_PHYTATE), tt.choices.average, tt.choices.weight, tt.choices.salt]
           .map((text) => h('li', {}, text))),
       updated ? h('p', { class: 'soft' }, tt.updated(dateFormatter.format(new Date(updated * 1000)))) : null,
-      h('p', { class: 'notice' }, tt.notAdvice));
+      h('p', { class: 'pn-notice' }, tt.notAdvice));
   }
 
   function targetsTab(state) {

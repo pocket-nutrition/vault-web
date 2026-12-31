@@ -1,0 +1,134 @@
+/*
+ * Shared footer (see SiteFooter.tsx). The Food Dataset and the web journal ship a copy of this
+ * file: change it here only.
+ *
+ * Every value comes from the design system's tokens (pocket-nutrition-design,
+ * foundations/tokens.css), which a site loads before this file. Roles only.
+ * Rules carry two classes so page-level element styles (Infima's a, ul and p) never win over them.
+ */
+
+/*
+ * ---------- Footer roles ----------
+ * What the footer needs and the design system has no role for, as expressions of its roles.
+ */
+.site-footer {
+  /* The same dark ground as the group bar, with the light text of a band. */
+  --footer-ground: var(--ground-deep);
+  --footer-text: color-mix(in srgb, var(--on-band) 75%, transparent);
+  --footer-text-soft: color-mix(in srgb, var(--on-band) 62%, transparent);
+  --footer-link: color-mix(in srgb, var(--on-band) 85%, transparent);
+  --footer-line: color-mix(in srgb, var(--on-band) 15%, transparent);
+  --footer-underline: color-mix(in srgb, var(--on-band) 30%, transparent);
+}
+
+.site-footer {
+  background: var(--footer-ground);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--footer-text);
+}
+.site-footer .site-footer-inner {
+  box-sizing: border-box;
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: 3.5rem var(--site-gutter) 2rem;
+}
+.site-footer .site-footer-grid {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 2.5rem 2rem;
+  padding-bottom: 2.5rem;
+}
+.site-footer .pn-wordmark,
+.site-footer .pn-wordmark:hover {
+  color: var(--on-band);
+}
+.site-footer .site-footer-tagline {
+  max-width: 32ch;
+  margin: 0.85rem 0 0;
+}
+.site-footer .site-footer-sources {
+  max-width: 40ch;
+  margin: 1rem 0 0;
+  font-size: 0.78rem;
+  color: var(--footer-text-soft);
+}
+.site-footer .site-footer-sources a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--footer-underline);
+  text-underline-offset: 2px;
+}
+.site-footer .site-footer-heading {
+  margin: 0 0 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--footer-text-soft);
+}
+.site-footer .site-footer-links {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer .site-footer-links li {
+  margin: 0;
+}
+.site-footer a {
+  color: var(--footer-link);
+  text-decoration: none;
+}
+.site-footer a:hover {
+  color: var(--accent-soft);
+  text-decoration: none;
+}
+/* The design system's ring, as in the bars (site-nav.css): the accent reads on the dark ground. */
+.site-footer a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 2px var(--focus-band);
+}
+.site-footer .site-footer-bottom-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.site-footer .site-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--footer-line);
+  font-size: 0.76rem;
+  color: var(--footer-text-soft);
+}
+.site-footer .site-footer-love {
+  margin: 1.75rem 0 0;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--footer-text-soft);
+}
+.site-footer .site-footer-heart {
+  color: var(--accent);
+}
+
+@media (max-width: 820px) {
+  .site-footer .site-footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .site-footer .site-footer-grid > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 420px) {
+  .site-footer .site-footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
